@@ -1,0 +1,4987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaña de Armageddon — Registro de Cruzada</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+
+<!-- Firebase CDN (compat mode) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBc5lRDtFFL4IRIHmfS2f9Mkccx2AajSEc",
+  authDomain: "cruzada-armaggedon.firebaseapp.com",
+  projectId: "cruzada-armaggedon",
+  storageBucket: "cruzada-armaggedon.firebasestorage.app",
+  messagingSenderId: "421710808629",
+  appId: "1:421710808629:web:9ba63cda65869348e7537c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const _db = firebase.firestore();
+const _doc = _db.collection('campaigns').doc('armageddon-prime');
+
+// Simple direct save — no wrappers
+window.fbSave = function(data) {
+  const json = JSON.stringify(data);
+  _doc.set({ data: json })
+    .then(() => console.log('✅ Firebase saved OK'))
+    .catch(e => console.error('❌ Firebase save ERROR:', e));
+};
+
+// Listen with error handling
+window.fbListen = function(callback) {
+  _doc.onSnapshot(
+    snap => {
+      console.log('📡 Firebase snapshot received, exists:', snap.exists);
+      if (snap.exists) {
+        try {
+          const parsed = JSON.parse(snap.data().data);
+          callback(parsed);
+        } catch(e) { console.error('❌ Parse error:', e); }
+      } else {
+        console.log('📭 Document does not exist yet in Firebase');
+        callback(null); // signal empty
+      }
+    },
+    err => console.error('❌ Firebase listen ERROR:', err)
+  );
+};
+</script>
+<style>
+:root {
+  --green: #00ff41;
+  --green-dim: #00cc33;
+  --green-dark: #007a1f;
+  --green-glow: rgba(0,255,65,0.15);
+  --green-glow-strong: rgba(0,255,65,0.35);
+  --bg: #020b04;
+  --bg-mid: #040f06;
+  --bg-panel: #050e07;
+  --bg-panel2: #071209;
+  --border: #0d2e12;
+  --border-bright: #1a5c22;
+  --border-active: #00ff41;
+  --text-primary: #b8ffca;
+  --text-secondary: #5dba73;
+  --text-muted: #2a6035;
+  --text-dim: #1a4025;
+  --rompe: #001a3a;
+  --rompe-accent: #0055aa;
+  --profa: #1a0000;
+  --profa-accent: #cc0000;
+  --incur: #0a1a00;
+  --incur-accent: #557700;
+  --amber: #ffaa00;
+  --red: #ff2222;
+  --blue: #44aaff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* SCANLINES + NOISE overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.18) 2px,
+      rgba(0,0,0,0.18) 4px
+    );
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanroll 8s linear infinite;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,255,65,0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+@keyframes scanroll {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100px; }
+}
+
+body {
+  font-family: 'Share Tech Mono', monospace;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0,255,65,0.015) 40px, rgba(0,255,65,0.015) 41px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,255,65,0.015) 40px, rgba(0,255,65,0.015) 41px);
+  cursor: crosshair;
+}
+
+h1, h2, h3, h4 { font-family: 'Orbitron', sans-serif; }
+
+/* CORNER BRACKETS utility */
+.bracketed {
+  position: relative;
+}
+.bracketed::before, .bracketed::after {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  border-color: var(--green-dim);
+  border-style: solid;
+}
+.bracketed::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.bracketed::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+/* HEADER */
+.main-header {
+  text-align: center;
+  padding: 2rem 2rem 1.2rem;
+  border-bottom: 1px solid var(--border-bright);
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(0,255,65,0.04) 0%, transparent 100%),
+    var(--bg);
+  overflow: hidden;
+}
+
+.main-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  box-shadow: 0 0 20px var(--green);
+  animation: pulse-line 3s ease-in-out infinite;
+}
+
+.main-header::after {
+  content: 'ARMG//CARTO-SIGNIS//998.M41 — CLEARANCE: VERMILLION — TACTICAL COGITATOR ONLINE';
+  position: absolute;
+  bottom: 6px; left: 0; right: 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.3em;
+  animation: ticker 20s linear infinite;
+  white-space: nowrap;
+}
+
+@keyframes ticker {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes pulse-line {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; box-shadow: 0 0 30px var(--green), 0 0 60px rgba(0,255,65,0.3); }
+}
+
+.skull-divider {
+  color: var(--green-dim);
+  font-size: 0.7rem;
+  letter-spacing: 1.5rem;
+  margin: 0.4rem 0;
+  opacity: 0.5;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.campaign-title {
+  font-size: clamp(1.6rem, 5vw, 3.2rem);
+  font-weight: 900;
+  color: var(--green);
+  letter-spacing: 0.25em;
+  text-shadow:
+    0 0 10px var(--green),
+    0 0 30px rgba(0,255,65,0.4),
+    0 0 60px rgba(0,255,65,0.15);
+  line-height: 1.1;
+  animation: flicker 8s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%, 94%, 96%, 98%, 100% { opacity: 1; }
+  95%, 97%, 99% { opacity: 0.85; }
+}
+
+.campaign-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.4em;
+  margin-top: 0.4rem;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.header-meta {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.meta-item {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  font-family: 'Share Tech Mono', monospace;
+  padding: 0.4rem 1rem;
+  border-right: 1px solid var(--border);
+  flex: 1;
+  text-align: center;
+}
+.meta-item:last-child { border-right: none; }
+.meta-item span { color: var(--green); font-weight: bold; }
+
+/* NAV */
+.nav-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-bright);
+  background: var(--bg-mid);
+  overflow-x: auto;
+  position: relative;
+}
+.nav-tabs::before {
+  content: '>> TERMINAL_INPUT // SELECT SUBSYSTEM:';
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  border-right: 1px solid var(--border);
+}
+.nav-tab {
+  padding: 0.8rem 1.2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: 1px solid var(--border);
+  text-transform: uppercase;
+}
+.nav-tab:hover {
+  color: var(--text-secondary);
+  background: var(--green-glow);
+  text-shadow: 0 0 8px var(--green-dim);
+}
+.nav-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  background: rgba(0,255,65,0.06);
+  text-shadow: 0 0 10px var(--green);
+}
+
+/* MAIN LAYOUT */
+.container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* PHASE INDICATOR */
+.phase-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  background: var(--bg-mid);
+  border: 1px solid var(--border-bright);
+  align-items: stretch;
+  flex-wrap: wrap;
+  position: relative;
+}
+.phase-bar::before {
+  content: 'PHASE STATUS';
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.25em;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+.phase-label { display: none; }
+.phase-pip {
+  flex: 1;
+  min-width: 80px;
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-left: none;
+  border-top: none;
+  border-bottom: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  background: transparent;
+}
+.phase-pip:last-child { border-right: none; }
+.phase-pip:hover { color: var(--text-secondary); background: var(--green-glow); }
+.phase-pip.active {
+  color: var(--green);
+  background: rgba(0,255,65,0.08);
+  text-shadow: 0 0 8px var(--green);
+  border-bottom: 2px solid var(--green);
+}
+.phase-pip.completed {
+  color: var(--text-dim);
+  background: rgba(0,0,0,0.3);
+  text-decoration: line-through;
+}
+
+/* ALLIANCE CARDS */
+.alliances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.alliance-card {
+  border: 1px solid var(--border-bright);
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-panel);
+}
+/* Corner brackets for cards */
+.alliance-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  z-index: 2;
+}
+.alliance-card.rompe::before { border-color: var(--rompe-accent); }
+.alliance-card.profa::before { border-color: var(--profa-accent); }
+.alliance-card.incur::before { border-color: var(--incur-accent); }
+
+.alliance-card-br {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 14px; height: 14px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  z-index: 2;
+}
+.alliance-card.rompe .alliance-card-br { border-color: var(--rompe-accent); }
+.alliance-card.profa .alliance-card-br { border-color: var(--profa-accent); }
+.alliance-card.incur .alliance-card-br { border-color: var(--incur-accent); }
+
+.alliance-header {
+  padding: 0.8rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+}
+.alliance-card.rompe .alliance-header { background: linear-gradient(135deg, rgba(0,30,80,0.8), var(--bg-mid)); }
+.alliance-card.profa .alliance-header { background: linear-gradient(135deg, rgba(50,0,0,0.8), var(--bg-mid)); }
+.alliance-card.incur .alliance-header { background: linear-gradient(135deg, rgba(15,30,0,0.8), var(--bg-mid)); }
+
+.alliance-name-block h3 {
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+.alliance-card.rompe .alliance-name-block h3 { color: #66aaff; text-shadow: 0 0 8px rgba(100,170,255,0.4); }
+.alliance-card.profa .alliance-name-block h3 { color: #ff5555; text-shadow: 0 0 8px rgba(255,80,80,0.4); }
+.alliance-card.incur .alliance-name-block h3 { color: #aadd44; text-shadow: 0 0 8px rgba(170,220,68,0.4); }
+
+.alliance-motto {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 2px;
+  font-family: 'Exo 2', sans-serif;
+}
+
+.alliance-score {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.score-block { text-align: center; }
+.score-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.score-num.pe { color: var(--text-secondary); }
+.score-num.cp { color: var(--green); text-shadow: 0 0 10px rgba(0,255,65,0.5); }
+.score-lbl {
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  font-family: 'Share Tech Mono', monospace;
+  margin-top: 2px;
+}
+.score-divider { width: 1px; height: 30px; background: var(--border-bright); }
+
+.alliance-body { background: var(--bg-panel2); }
+
+.players-list { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(0,40,15,0.8);
+}
+.player-item:last-child { border-bottom: none; }
+.player-name-faction { flex: 1; }
+.player-nm { font-size: 0.8rem; color: var(--text-secondary); font-family: 'Share Tech Mono', monospace; }
+.player-fc { font-size: 0.62rem; color: var(--text-muted); font-family: 'Exo 2', sans-serif; }
+.player-wins { display: flex; gap: 4px; align-items: center; }
+.win-pip {
+  width: 7px; height: 7px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.win-pip.won { background: var(--green); border-color: var(--green); box-shadow: 0 0 4px var(--green); }
+.win-pip.lost { background: var(--red); border-color: var(--red); }
+
+.objective-block { padding: 0.7rem 1rem; }
+.obj-phase-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+.obj-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.1em;
+}
+.obj-how {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 0.4rem;
+  font-family: 'Share Tech Mono', monospace;
+}
+.obj-outcomes { display: flex; flex-direction: column; gap: 3px; }
+.obj-success, .obj-fail {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  line-height: 1.4;
+  font-family: 'Share Tech Mono', monospace;
+}
+.obj-success { background: rgba(0,80,20,0.3); color: #44dd66; border-left: 2px solid #00aa33; }
+.obj-fail { background: rgba(80,0,0,0.3); color: #dd4444; border-left: 2px solid #aa0000; }
+
+.pe-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(0,0,0,0.4);
+  border-top: 1px solid var(--border);
+}
+.pe-ctrl-label { font-family: 'Share Tech Mono', monospace; font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.1em; flex: 1; }
+.pe-btn {
+  width: 26px; height: 26px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--green);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  font-family: 'Share Tech Mono', monospace;
+}
+.pe-btn:hover { background: var(--green-glow); box-shadow: 0 0 8px rgba(0,255,65,0.3); }
+.pe-display {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  color: var(--text-primary);
+  min-width: 32px;
+  text-align: center;
+}
+
+/* CAMPAIGN SUMMARY */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border-bright);
+}
+.summary-card {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-bright);
+  padding: 1.2rem;
+  text-align: center;
+  position: relative;
+}
+.summary-card:last-child { border-right: none; }
+.summary-card.leader {
+  background: rgba(0,255,65,0.04);
+}
+.summary-card.leader::after {
+  content: '◄ DOMINANDO ►';
+  position: absolute;
+  top: -9px; left: 50%; transform: translateX(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  background: var(--bg-panel);
+  padding: 0 8px;
+  white-space: nowrap;
+  text-shadow: 0 0 8px var(--green);
+}
+.sum-alliance { font-family: 'Share Tech Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; color: var(--text-muted); margin-bottom: 0.5rem; }
+.sum-cp { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--green); line-height: 1; text-shadow: 0 0 15px rgba(0,255,65,0.5); }
+.sum-pe { font-size: 0.65rem; color: var(--text-muted); margin-top: 0.3rem; font-family: 'Share Tech Mono', monospace; }
+.sum-label { font-size: 0.5rem; letter-spacing: 0.2em; color: var(--text-dim); font-family: 'Share Tech Mono', monospace; margin-top: 0.2rem; }
+
+/* BATTLES */
+.battles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-bright);
+}
+.battles-header h2 {
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+.add-btn {
+  padding: 0.4rem 1rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.add-btn:hover {
+  background: var(--green-glow);
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 10px rgba(0,255,65,0.2);
+}
+
+.battles-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+.battle-entry {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.battle-entry:hover { border-color: var(--border-bright); }
+.battle-header-row {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.battle-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  min-width: 30px;
+}
+.battle-matchup {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.battle-player {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.battle-vs {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+}
+.battle-result-btns { display: flex; gap: 3px; }
+.result-btn {
+  padding: 2px 8px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.result-btn:hover { border-color: var(--border-bright); color: var(--text-secondary); }
+.result-btn.p1-win { border-color: var(--green-dark); color: var(--green); background: rgba(0,255,65,0.07); text-shadow: 0 0 6px var(--green); }
+.result-btn.draw-sel { border-color: var(--text-dim); color: var(--text-muted); background: rgba(100,100,100,0.07); }
+.result-btn.p2-win { border-color: #1a4488; color: #44aaff; background: rgba(40,80,180,0.1); }
+.result-btn.p1-loss { border-color: #660000; color: #ff4444; background: rgba(100,0,0,0.1); }
+.result-btn.p2-loss { border-color: #660000; color: #ff4444; background: rgba(100,0,0,0.1); }
+
+.battle-delete {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 5px;
+}
+.battle-delete:hover { color: var(--red); }
+
+/* VOX */
+.vox-new {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.vox-new::before {
+  content: 'VOX CASTER ONLINE — TRANSMIT ENCRYPTION: TERTIUS';
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  position: absolute;
+  top: -8px; left: 10px;
+  background: var(--bg-panel);
+  padding: 0 6px;
+}
+.vox-new h3 {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  margin-bottom: 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+  text-shadow: 0 0 6px rgba(0,255,65,0.4);
+}
+.vox-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.vox-form input, .vox-form textarea, .vox-form select {
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.45rem 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.vox-form input:focus, .vox-form textarea:focus, .vox-form select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 8px rgba(0,255,65,0.2);
+}
+.vox-form textarea { min-height: 80px; resize: vertical; }
+.vox-form select option { background: var(--bg-mid); }
+.vox-submit {
+  padding: 0.5rem 1.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  background: rgba(0,255,65,0.06);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  align-self: flex-start;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.vox-submit:hover { background: rgba(0,255,65,0.12); border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,65,0.2); }
+
+.vox-feed { display: flex; flex-direction: column; gap: 0.5rem; }
+.vox-entry {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.8rem 1rem;
+  position: relative;
+  border-left: 3px solid var(--border-bright);
+}
+.vox-entry.rompe { border-left-color: #0055aa; }
+.vox-entry.profa { border-left-color: #aa0000; }
+.vox-entry.incur { border-left-color: #557700; }
+.vox-entry.neutral { border-left-color: var(--text-dim); }
+
+.vox-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+.vox-source {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--green-dim);
+}
+.vox-phase-tag {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  font-family: 'Share Tech Mono', monospace;
+}
+.vox-timestamp { font-size: 0.55rem; color: var(--text-dim); margin-left: auto; font-family: 'Share Tech Mono', monospace; }
+.vox-text { font-size: 0.82rem; line-height: 1.7; color: var(--text-secondary); font-style: italic; font-family: 'Exo 2', sans-serif; font-weight: 300; }
+.vox-delete {
+  position: absolute;
+  top: 0.5rem; right: 0.6rem;
+  background: none; border: none;
+  color: var(--text-dim); cursor: pointer;
+  font-size: 0.75rem;
+}
+.vox-delete:hover { color: var(--red); }
+
+/* FACTIONS */
+.factions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.faction-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.8rem;
+  transition: border-color 0.15s;
+}
+.faction-card:hover { border-color: var(--border-bright); }
+.faction-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+.faction-nm { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 0.1em; }
+.faction-alliance-tag {
+  font-size: 0.52rem;
+  padding: 2px 7px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.1em;
+}
+.tag-rompe { background: rgba(0,20,60,0.6); color: #66aaff; border: 1px solid #003388; }
+.tag-profa { background: rgba(60,0,0,0.6); color: #ff6666; border: 1px solid #880000; }
+.tag-incur { background: rgba(20,40,0,0.6); color: #aadd44; border: 1px solid #446600; }
+.faction-player { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0.4rem; font-family: 'Share Tech Mono', monospace; }
+.faction-stats {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-family: 'Share Tech Mono', monospace;
+}
+.faction-stat span { color: var(--green-dim); }
+.faction-delete {
+  background: none; border: none;
+  color: var(--text-dim); cursor: pointer;
+  font-size: 0.65rem; padding: 0;
+  font-family: 'Share Tech Mono', monospace;
+}
+.faction-delete:hover { color: var(--red); }
+
+.add-faction-form, .add-modifier-form, .add-modifier-form {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 1rem;
+}
+.add-faction-form h3, .add-modifier-form h3 {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--green-dim);
+  margin-bottom: 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+}
+.form-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.form-row input, .form-row select {
+  flex: 1;
+  min-width: 110px;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.4rem 0.6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  outline: none;
+}
+.form-row input:focus, .form-row select:focus { border-color: var(--green); box-shadow: 0 0 6px rgba(0,255,65,0.15); }
+.form-row select option { background: var(--bg-mid); }
+
+/* MODIFIERS */
+.modifiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.modifier-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.8rem;
+}
+.modifier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.modifier-name { font-family: 'Orbitron', sans-serif; font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 0.1em; }
+.modifier-type {
+  font-size: 0.52rem;
+  padding: 2px 7px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.1em;
+}
+.mod-exito { background: rgba(0,60,15,0.4); color: #44dd66; border: 1px solid #006620; }
+.mod-fracaso { background: rgba(60,0,0,0.4); color: #dd4444; border: 1px solid #660000; }
+.mod-especial { background: rgba(60,50,0,0.4); color: #ddaa22; border: 1px solid #665500; }
+.modifier-faction { font-size: 0.65rem; color: var(--text-muted); margin-bottom: 0.4rem; font-style: italic; font-family: 'Share Tech Mono', monospace; }
+.modifier-desc { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; font-family: 'Exo 2', sans-serif; font-weight: 300; }
+.modifier-delete {
+  background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.65rem;
+  font-family: 'Share Tech Mono', monospace;
+}
+.modifier-delete:hover { color: var(--red); }
+
+.add-modifier-form input, .add-modifier-form select, .add-modifier-form textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.4rem 0.6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  outline: none;
+  margin-bottom: 0.4rem;
+}
+.add-modifier-form input:focus, .add-modifier-form select:focus, .add-modifier-form textarea:focus {
+  border-color: var(--green); box-shadow: 0 0 6px rgba(0,255,65,0.15);
+}
+.add-modifier-form textarea { min-height: 55px; resize: vertical; }
+.add-modifier-form select option { background: var(--bg-mid); }
+
+/* FOOTER */
+.imperium-footer {
+  text-align: center;
+  padding: 1.2rem;
+  border-top: 1px solid var(--border-bright);
+  margin-top: 2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+}
+
+/* DIVIDER */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+  margin: 1.2rem 0;
+}
+
+.ornament {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.6rem;
+  margin: 0.4rem 0;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.alliance-card, .battle-entry, .vox-entry, .faction-card, .modifier-card {
+  animation: fadeIn 0.25s ease;
+}
+
+.end-phase-btn {
+  width: 100%;
+  padding: 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  background: rgba(0,255,65,0.04);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+}
+.end-phase-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,255,65,0.08), transparent);
+  transition: left 0.4s;
+}
+.end-phase-btn:hover { border-color: var(--green); color: var(--green); background: rgba(0,255,65,0.08); box-shadow: 0 0 15px rgba(0,255,65,0.15); }
+.end-phase-btn:hover::before { left: 100%; }
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* Inline form panels */
+#addBattleForm {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border-bright) !important;
+  border-radius: 0 !important;
+}
+#addBattleForm h3 {
+  font-family: 'Share Tech Mono', monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.3em !important;
+  color: var(--green-dim) !important;
+}
+#addBattleForm input, #addBattleForm select {
+  background: var(--bg) !important;
+  border: 1px solid var(--border-bright) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Share Tech Mono', monospace !important;
+  border-radius: 0 !important;
+}
+#addBattleForm input:focus, #addBattleForm select:focus {
+  border-color: var(--green) !important;
+  outline: none !important;
+  box-shadow: 0 0 6px rgba(0,255,65,0.15) !important;
+}
+
+/* ===== REQUISICIÓN POR FACCIÓN ===== */
+.req-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-bright);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.req-top h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+/* Alliance filter bar */
+.req-filter-bar {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.req-filter-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 0.45rem 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  border-right: 1px solid var(--border-bright);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  transition: all 0.15s;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.req-filter-btn:last-child { border-right: none; }
+.req-filter-btn:hover { background: var(--green-glow); color: var(--text-secondary); }
+.req-filter-btn.active { color: var(--green); border-bottom: 2px solid var(--green); background: rgba(0,255,65,0.05); }
+.req-filter-btn.active.rompe { color: #66aaff; border-bottom-color: #0055aa; background: rgba(0,40,120,0.12); }
+.req-filter-btn.active.profa { color: #ff5555; border-bottom-color: #cc0000; background: rgba(120,0,0,0.12); }
+.req-filter-btn.active.incur { color: #aadd44; border-bottom-color: #557700; background: rgba(50,80,0,0.12); }
+
+/* Grid of faction cards */
+.req-faction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.req-faction-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: border-color 0.2s;
+}
+.req-faction-card:hover { border-color: var(--border-bright); }
+.req-faction-card.rompe { border-top: 2px solid #0055aa; }
+.req-faction-card.profa { border-top: 2px solid #cc0000; }
+.req-faction-card.incur { border-top: 2px solid #557700; }
+
+/* Card header */
+.req-fc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0.9rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.req-fc-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+.req-faction-card.rompe .req-fc-name { color: #66aaff; }
+.req-faction-card.profa .req-fc-name { color: #ff6666; }
+.req-faction-card.incur .req-fc-name { color: #aadd44; }
+
+.req-fc-pr-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.req-fc-pr-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.req-fc-pr-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 8px rgba(255,170,0,0.4);
+  line-height: 1;
+}
+.req-fc-pr-btns { display: flex; flex-direction: column; gap: 2px; }
+.req-fc-pr-btn {
+  width: 20px; height: 14px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  font-family: 'Share Tech Mono', monospace;
+  line-height: 1;
+}
+.req-fc-pr-btn:hover { background: var(--green-glow); color: var(--green); }
+
+/* Mejoras list */
+.req-mejoras {
+  padding: 0.6rem 0.9rem;
+  min-height: 40px;
+}
+.req-mejora-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(0,40,15,0.7);
+  animation: fadeIn 0.2s ease;
+}
+.req-mejora-item:last-child { border-bottom: none; }
+.req-mejora-cost-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.6rem;
+  color: var(--amber);
+  background: rgba(255,170,0,0.08);
+  border: 1px solid rgba(255,170,0,0.2);
+  padding: 1px 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.req-mejora-text {
+  flex: 1;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.req-mejora-del {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 1px 4px;
+  flex-shrink: 0;
+  transition: color 0.12s;
+}
+.req-mejora-del:hover { color: var(--red); }
+.req-mejoras-empty {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 0.3rem 0;
+  letter-spacing: 0.1em;
+}
+
+/* Add mejora form inline */
+.req-add-form {
+  display: none;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel2);
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.req-add-form.open { display: flex; }
+.req-add-input {
+  flex: 1;
+  min-width: 140px;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.3rem 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  outline: none;
+}
+.req-add-input:focus { border-color: var(--green); box-shadow: 0 0 5px rgba(0,255,65,0.15); }
+.req-add-cost {
+  width: 55px;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--amber);
+  padding: 0.3rem 0.5rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  outline: none;
+  text-align: center;
+}
+.req-add-cost:focus { border-color: var(--amber); }
+.req-add-ok {
+  padding: 0.3rem 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--green-dark);
+  background: rgba(0,255,65,0.05);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.req-add-ok:hover { background: var(--green-glow); color: var(--green); border-color: var(--green); }
+.req-add-cancel {
+  padding: 0.3rem 0.6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  border: 1px solid #440000;
+  background: transparent;
+  color: #883333;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.req-add-cancel:hover { color: var(--red); border-color: var(--red); }
+
+/* Card footer */
+.req-fc-foot {
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.req-fc-total {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+.req-fc-total span { color: var(--amber); }
+.req-open-btn {
+  padding: 0.25rem 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-transform: uppercase;
+}
+.req-open-btn:hover { background: var(--green-glow); color: var(--green); border-color: var(--green); }
+
+/* ===== MAPA DE CAMPAÑA ===== */
+.mapa-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-bright);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mapa-top h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+.mapa-region-tabs {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 1rem;
+}
+.mapa-region-tab {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  border-right: 1px solid var(--border-bright);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.mapa-region-tab:last-child { border-right: none; }
+.mapa-region-tab:hover { background: var(--green-glow); color: var(--text-secondary); }
+.mapa-region-tab.active { color: var(--green); border-bottom: 2px solid var(--green); background: rgba(0,255,65,0.05); text-shadow: 0 0 6px var(--green); }
+
+.mapa-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .mapa-layout { grid-template-columns: 1fr; } }
+
+/* Map canvas wrapper */
+.mapa-canvas-wrap {
+  background: #020b04;
+  border: 1px solid var(--border-bright);
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.8), 0 0 20px rgba(0,255,65,0.05);
+}
+.mapa-canvas-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
+  pointer-events: none;
+  z-index: 10;
+}
+#mapaCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+/* Toolbar */
+.mapa-toolbar {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  background: var(--bg-panel);
+}
+.mapa-tool-btn {
+  padding: 0.45rem 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mapa-tool-btn:last-child { border-right: none; }
+.mapa-tool-btn:hover { background: var(--green-glow); color: var(--text-secondary); }
+.mapa-tool-btn.active {
+  color: var(--green);
+  background: rgba(0,255,65,0.08);
+  border-bottom: 2px solid var(--green);
+  text-shadow: 0 0 6px var(--green);
+}
+.mapa-tool-btn.danger { color: #aa2222; }
+.mapa-tool-btn.danger:hover { background: rgba(100,0,0,0.15); color: var(--red); }
+
+/* Sidebar */
+.mapa-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.mapa-territory-detail {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 1rem;
+  min-height: 160px;
+}
+.mapa-territory-detail h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  margin-bottom: 0.6rem;
+  text-shadow: 0 0 6px rgba(0,255,65,0.3);
+}
+.mapa-detail-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  margin-bottom: 0.15rem;
+  margin-top: 0.5rem;
+}
+.mapa-detail-value { font-family: 'Share Tech Mono', monospace; font-size: 0.72rem; color: var(--text-secondary); }
+.mapa-detail-desc { font-family: 'Exo 2', sans-serif; font-size: 0.68rem; color: var(--text-muted); line-height: 1.5; font-weight: 300; margin-top: 0.4rem; }
+.mapa-control-select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.35rem 0.6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  outline: none;
+  margin-top: 0.4rem;
+  cursor: pointer;
+}
+.mapa-control-select:focus { border-color: var(--green); }
+.mapa-control-select option { background: var(--bg-mid); }
+
+/* Annotation form */
+.mapa-annot-form {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 0.8rem;
+}
+.mapa-annot-form h4 {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.25em;
+  color: var(--text-dim);
+  margin-bottom: 0.6rem;
+}
+.annot-type-pick {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+.annot-type-btn {
+  flex: 1;
+  padding: 0.35rem 0.3rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.05em;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: center;
+}
+.annot-type-btn:last-child { border-right: none; }
+.annot-type-btn.active { color: var(--green); background: rgba(0,255,65,0.07); border-bottom: 1px solid var(--green); }
+.annot-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.35rem 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  outline: none;
+  margin-bottom: 0.4rem;
+}
+.annot-input:focus { border-color: var(--green); }
+.annot-color-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.5rem;
+  align-items: center;
+}
+.annot-color-label { font-family: 'Share Tech Mono', monospace; font-size: 0.5rem; color: var(--text-dim); letter-spacing: 0.15em; flex-shrink: 0; }
+.annot-color-swatch {
+  width: 18px; height: 18px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.annot-color-swatch.selected { border-color: var(--green); box-shadow: 0 0 6px rgba(0,255,65,0.4); }
+.annot-submit {
+  width: 100%;
+  padding: 0.35rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-transform: uppercase;
+}
+.annot-submit:hover { background: var(--green-glow); border-color: var(--green); color: var(--green); }
+
+/* Annotation list */
+.mapa-annot-list {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 0.8rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.mapa-annot-list h4 {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.25em;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+.annot-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn 0.2s ease;
+}
+.annot-item:last-child { border-bottom: none; }
+.annot-item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.annot-item-label { font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; color: var(--text-secondary); flex: 1; }
+.annot-item-type { font-family: 'Share Tech Mono', monospace; font-size: 0.48rem; color: var(--text-dim); letter-spacing: 0.1em; }
+.annot-item-del { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.65rem; padding: 0 3px; }
+.annot-item-del:hover { color: var(--red); }
+
+/* Stats */
+.mapa-stats { background: var(--bg-panel); border: 1px solid var(--border-bright); padding: 0.8rem; }
+.mapa-stats h4 { font-family: 'Share Tech Mono', monospace; font-size: 0.52rem; letter-spacing: 0.25em; color: var(--text-dim); margin-bottom: 0.5rem; }
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 0.22rem 0; border-bottom: 1px solid var(--border); font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; }
+.stat-row:last-child { border-bottom: none; }
+.stat-name { color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+.stat-val { color: var(--green); font-weight: bold; }
+
+/* Pulsing battle zone animation */
+@keyframes battle-pulse {
+  0%,100% { opacity: 0.6; r: 14; }
+  50% { opacity: 1; r: 18; }
+}
+.battle-zone-outer { animation: battle-pulse 2s ease-in-out infinite; }
+
+/* ===== TIMELINE ===== */
+.timeline-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-bright);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.timeline-top h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+
+.timeline-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+/* Vertical spine */
+.timeline-phases::before {
+  content: '';
+  position: absolute;
+  left: 140px;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--border-bright) 5%, var(--border-bright) 95%, transparent);
+}
+
+.tl-phase-block {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+/* Phase label column */
+.tl-phase-label {
+  padding-right: 1.5rem;
+  text-align: right;
+  padding-top: 0.5rem;
+  position: relative;
+}
+.tl-phase-label::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 14px;
+  width: 9px; height: 9px;
+  background: var(--green-dark);
+  border: 2px solid var(--border-bright);
+  transform: rotate(45deg);
+}
+.tl-phase-label.current::after {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-diamond 2s ease-in-out infinite;
+}
+@keyframes pulse-diamond {
+  0%,100%{box-shadow:0 0 6px var(--green);}
+  50%{box-shadow:0 0 16px var(--green),0 0 30px rgba(0,255,65,0.3);}
+}
+.tl-phase-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+.tl-phase-name {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.tl-phase-status {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.15em;
+  margin-top: 5px;
+  padding: 2px 5px;
+  display: inline-block;
+}
+.status-active { color: var(--green); border: 1px solid var(--green-dark); background: rgba(0,255,65,0.05); }
+.status-done { color: var(--text-dim); border: 1px solid var(--border); }
+.status-locked { color: var(--text-dim); opacity: 0.4; }
+
+/* Events column */
+.tl-events {
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.3rem;
+}
+
+.tl-event {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.85rem;
+  position: relative;
+  animation: fadeIn 0.3s ease;
+  border-left: 3px solid var(--border-bright);
+}
+.tl-event.type-battle { border-left-color: var(--green-dark); }
+.tl-event.type-vox    { border-left-color: #334455; }
+.tl-event.type-phase  { border-left-color: var(--amber); background: rgba(255,170,0,0.03); }
+.tl-event.type-territory { border-left-color: #553300; }
+
+.tl-event-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+  flex-wrap: wrap;
+}
+.tl-event-type {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.2em;
+  padding: 1px 6px;
+  border: 1px solid;
+  text-transform: uppercase;
+}
+.type-badge-battle { color: var(--green-dim); border-color: var(--green-dark); background: rgba(0,255,65,0.05); }
+.type-badge-vox    { color: #5588aa; border-color: #334455; background: rgba(50,80,120,0.08); }
+.type-badge-phase  { color: var(--amber); border-color: #553300; background: rgba(255,170,0,0.05); }
+
+.tl-event-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  flex: 1;
+}
+.tl-event-meta {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+.tl-event-body {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-weight: 300;
+  font-style: italic;
+}
+.tl-result-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.55rem;
+  padding: 2px 7px;
+  letter-spacing: 0.1em;
+}
+.result-rompe { background: rgba(0,40,120,0.3); color: #66aaff; border: 1px solid #0044aa; }
+.result-profa { background: rgba(120,0,0,0.3); color: #ff6666; border: 1px solid #880000; }
+.result-incur { background: rgba(50,80,0,0.3); color: #aadd44; border: 1px solid #446600; }
+.result-draw  { background: rgba(40,40,40,0.3); color: #888888; border: 1px solid #444444; }
+
+.tl-empty-phase {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 0.5rem 0.3rem;
+  letter-spacing: 0.1em;
+}
+
+/* Summary bar at top of timeline */
+.tl-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 1.5rem;
+}
+.tl-sum-cell {
+  padding: 0.8rem 1rem;
+  border-right: 1px solid var(--border-bright);
+  text-align: center;
+}
+.tl-sum-cell:last-child { border-right: none; }
+.tl-sum-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(0,255,65,0.3);
+  line-height: 1;
+}
+.tl-sum-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ===== BIBLIOTECA ===== */
+.bib-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 800px) { .bib-layout { grid-template-columns: 1fr; } }
+
+.bib-sidebar { display: flex; flex-direction: column; gap: 0.75rem; }
+
+/* Add form */
+.bib-add-form {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 1rem;
+  position: relative;
+}
+.bib-add-form::before {
+  content: 'AÑADIR DOCUMENTO';
+  position: absolute;
+  top: -8px; left: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.25em;
+  color: var(--text-muted);
+  background: var(--bg-panel);
+  padding: 0 6px;
+}
+.bib-field {
+  margin-bottom: 0.5rem;
+}
+.bib-field label {
+  display: block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  margin-bottom: 0.2rem;
+}
+.bib-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.4rem 0.6rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.bib-input:focus { border-color: var(--green); box-shadow: 0 0 6px rgba(0,255,65,0.15); }
+.bib-input option { background: var(--bg-mid); }
+.bib-add-btn {
+  width: 100%;
+  padding: 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  margin-top: 0.3rem;
+}
+.bib-add-btn:hover { background: var(--green-glow); border-color: var(--green); color: var(--green); box-shadow: 0 0 10px rgba(0,255,65,0.15); }
+
+/* Category filter */
+.bib-cats {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  overflow: hidden;
+}
+.bib-cat-header {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.25em;
+  color: var(--text-dim);
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.bib-cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: left;
+}
+.bib-cat-btn:last-child { border-bottom: none; }
+.bib-cat-btn:hover { background: var(--green-glow); color: var(--text-secondary); }
+.bib-cat-btn.active { color: var(--green); background: rgba(0,255,65,0.06); border-left: 2px solid var(--green); }
+.bib-cat-count {
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  font-family: 'Orbitron', sans-serif;
+}
+.bib-cat-btn.active .bib-cat-count { color: var(--green); border-color: var(--green-dark); }
+
+/* Main doc list area */
+.bib-main { display: flex; flex-direction: column; gap: 0; }
+
+.bib-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-bright);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bib-top-bar h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+.bib-search {
+  background: var(--bg);
+  border: 1px solid var(--border-bright);
+  color: var(--text-primary);
+  padding: 0.35rem 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  outline: none;
+  width: 200px;
+  transition: border-color 0.15s;
+}
+.bib-search:focus { border-color: var(--green); box-shadow: 0 0 6px rgba(0,255,65,0.1); }
+
+/* Doc cards */
+.bib-doc-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.bib-doc-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s;
+  animation: fadeIn 0.2s ease;
+}
+.bib-doc-card:hover { border-color: var(--border-bright); }
+
+.bib-doc-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.bib-doc-icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.bib-doc-info { flex: 1; min-width: 0; }
+.bib-doc-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bib-doc-meta {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+.bib-doc-cat {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
+  padding: 1px 6px;
+  border: 1px solid var(--border-bright);
+  color: var(--text-muted);
+}
+.bib-doc-desc {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  font-style: italic;
+  font-weight: 300;
+}
+.bib-doc-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.bib-open-btn {
+  padding: 0.35rem 0.9rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.bib-open-btn:hover { background: var(--green-glow); border-color: var(--green); color: var(--green); box-shadow: 0 0 8px rgba(0,255,65,0.15); }
+.bib-del-btn {
+  padding: 0.35rem 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.bib-del-btn:hover { border-color: var(--red); color: var(--red); background: rgba(100,0,0,0.1); }
+
+.bib-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+.bib-empty-icon { font-size: 2rem; opacity: 0.3; margin-bottom: 0.5rem; }
+
+/* ===== AUTH STATE ===== */
+.readonly-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 10;
+  cursor: not-allowed;
+}
+.edit-blocked { pointer-events: none; opacity: 0.5; position: relative; }
+.role-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  padding: 2px 8px;
+  border: 1px solid;
+  cursor: pointer;
+}
+.role-badge.master { color: var(--green); border-color: var(--green-dark); background: rgba(0,255,65,0.06); }
+.role-badge.player { color: var(--amber); border-color: #553300; background: rgba(255,170,0,0.06); }
+.role-badge.viewer { color: var(--text-muted); border-color: var(--border); }
+
+/* ===== MATCHES ===== */
+.matches-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-bright);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.matches-top h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(0,255,65,0.4);
+}
+.matches-phase-bar {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border-bright);
+  margin-bottom: 1rem;
+}
+.matches-phase-btn {
+  flex: 1;
+  padding: 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  border: none;
+  border-right: 1px solid var(--border-bright);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.matches-phase-btn:last-child { border-right: none; }
+.matches-phase-btn:hover { background: var(--green-glow); color: var(--text-secondary); }
+.matches-phase-btn.active { color: var(--green); border-bottom: 2px solid var(--green); background: rgba(0,255,65,0.05); }
+
+.matches-gen-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.matches-gen-info {
+  flex: 1;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+.matches-gen-btn {
+  padding: 0.4rem 1.2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid var(--green-dark);
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.matches-gen-btn:hover { background: var(--green-glow); border-color: var(--green); color: var(--green); box-shadow: 0 0 10px rgba(0,255,65,0.15); }
+.matches-gen-btn.danger { border-color: #660000; color: #aa2222; background: transparent; }
+.matches-gen-btn.danger:hover { background: rgba(100,0,0,0.15); border-color: var(--red); color: var(--red); }
+
+.matches-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.match-round-block { }
+.match-round-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.match-round-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.match-round-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-bright);
+}
+.match-round-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+
+.match-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 0.75rem;
+}
+
+.match-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  position: relative;
+  animation: fadeIn 0.25s ease;
+  transition: border-color 0.15s;
+}
+.match-card:hover { border-color: var(--border-bright); }
+.match-card.played { border-color: var(--green-dark); opacity: 0.7; }
+.match-card.played::after {
+  content: '✓ JUGADA';
+  position: absolute;
+  top: 8px; right: 8px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  background: rgba(0,255,65,0.08);
+  border: 1px solid var(--green-dark);
+  padding: 1px 5px;
+}
+
+.match-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel2);
+}
+.match-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.match-status-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.12em;
+  padding: 1px 6px;
+  border: 1px solid;
+}
+.badge-pending { color: var(--amber); border-color: #553300; background: rgba(255,170,0,0.05); }
+.badge-played  { color: var(--green); border-color: var(--green-dark); background: rgba(0,255,65,0.05); }
+
+.match-fighters {
+  display: flex;
+  align-items: center;
+  padding: 0.8rem;
+  gap: 0.5rem;
+}
+.match-fighter {
+  flex: 1;
+  text-align: center;
+}
+.match-fighter-faction {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.match-fighter-player {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+.match-fighter.side-a .match-fighter-faction { color: #66aaff; }
+.match-fighter.side-b .match-fighter-faction { color: #ff6666; }
+
+.match-vs {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  flex-shrink: 0;
+  padding: 0 0.3rem;
+}
+
+.match-details {
+  padding: 0 0.8rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.match-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.match-detail-key {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  padding-top: 1px;
+  min-width: 70px;
+}
+.match-detail-val {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.match-actions {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+.match-action-btn {
+  flex: 1;
+  padding: 0.4rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-transform: uppercase;
+}
+.match-action-btn:last-child { border-right: none; }
+.match-action-btn:hover { background: var(--green-glow); color: var(--green); }
+.match-action-btn.primary { color: var(--green-dim); background: rgba(0,255,65,0.03); }
+.match-action-btn.primary:hover { background: rgba(0,255,65,0.1); color: var(--green); }
+.match-action-btn.del { color: var(--text-dim); }
+.match-action-btn.del:hover { background: rgba(100,0,0,0.1); color: var(--red); }
+
+.matches-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+}
+.matches-empty-icon { font-size: 2rem; opacity: 0.2; margin-bottom: 0.5rem; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); }
+::-webkit-scrollbar-thumb:hover { background: var(--green-dark); }
+
+/* Selection */
+::selection { background: rgba(0,255,65,0.25); color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="splashScreen" style="
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:#020b04;
+  z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;
+  overflow:hidden;
+  cursor:pointer;
+">
+  <!-- Scanlines -->
+  <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.25) 2px,rgba(0,0,0,0.25) 4px);pointer-events:none;z-index:2;animation:scanroll 6s linear infinite;"></div>
+  <!-- Radial glow -->
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(ellipse,rgba(0,255,65,0.06) 0%,transparent 70%);pointer-events:none;z-index:1;"></div>
+
+  <!-- Boot sequence text top-left -->
+  <div id="bootLog" style="
+    position:absolute;top:2rem;left:2rem;
+    font-size:0.58rem;letter-spacing:0.1em;
+    color:#1a4025;line-height:1.9;
+    z-index:3;max-width:420px;
+  "></div>
+
+  <!-- Center content -->
+  <div style="position:relative;z-index:3;text-align:center;">
+    <!-- Aquila / crest -->
+    <div id="splashCrest" style="font-size:3.5rem;color:#0d2e12;margin-bottom:1.5rem;opacity:0;transition:opacity 1s;">☩</div>
+
+    <!-- Title -->
+    <div id="splashTitle" style="
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.8rem,6vw,4rem);
+      font-weight:900;
+      color:#00ff41;
+      letter-spacing:0.3em;
+      text-shadow:0 0 20px rgba(0,255,65,0.5),0 0 60px rgba(0,255,65,0.15);
+      opacity:0;transition:opacity 0.8s;
+      line-height:1.1;
+    ">CAMPAÑA DE<br>ARMAGEDDON</div>
+
+    <!-- Subtitle -->
+    <div id="splashSub" style="
+      font-size:0.65rem;letter-spacing:0.5em;
+      color:#2a6035;margin-top:1rem;
+      opacity:0;transition:opacity 0.8s;
+    ">998.M41 — CLASIFICACIÓN: EXTREMIS DIABOLUS</div>
+
+    <!-- Divider -->
+    <div id="splashDiv" style="
+      margin:1.5rem auto;width:0px;height:1px;
+      background:linear-gradient(90deg,transparent,#00ff41,transparent);
+      box-shadow:0 0 12px rgba(0,255,65,0.4);
+      transition:width 1.2s ease;
+    "></div>
+
+    <!-- Status bar -->
+    <div id="splashStatus" style="
+      font-size:0.62rem;letter-spacing:0.2em;
+      color:#1a4025;opacity:0;transition:opacity 0.5s;
+    ">COGITATOR INICIALIZADO — TODOS LOS SISTEMAS NOMINALES</div>
+
+    <!-- Alliance icons -->
+    <div id="splashAlliances" style="
+      display:flex;gap:3rem;justify-content:center;
+      margin-top:2rem;opacity:0;transition:opacity 0.8s;
+    ">
+      <div style="text-align:center;">
+        <div style="font-size:1.2rem;color:#4466aa;text-shadow:0 0 8px rgba(68,102,170,0.5);">⚔</div>
+        <div style="font-size:0.5rem;color:#2a3a55;letter-spacing:0.2em;margin-top:4px;">ROMPEPUERTAS</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:1.5rem;color:#1a4025;text-shadow:0 0 8px rgba(0,100,40,0.3);">☩</div>
+        <div style="font-size:0.5rem;color:#1a4025;letter-spacing:0.2em;margin-top:4px;">vs</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:1.2rem;color:#aa2222;text-shadow:0 0 8px rgba(170,34,34,0.5);">⚔</div>
+        <div style="font-size:0.5rem;color:#4a1a1a;letter-spacing:0.2em;margin-top:4px;">PROFANADORES</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:1.2rem;color:#1a4025;text-shadow:0 0 8px rgba(0,100,40,0.3);">☩</div>
+        <div style="font-size:0.5rem;color:#1a4025;letter-spacing:0.2em;margin-top:4px;">vs</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:1.2rem;color:#557700;text-shadow:0 0 8px rgba(85,119,0,0.5);">⚔</div>
+        <div style="font-size:0.5rem;color:#2a3a00;letter-spacing:0.2em;margin-top:4px;">INCURSORES</div>
+      </div>
+    </div>
+
+    <!-- Enter prompt -->
+    <div id="splashEnter" style="
+      margin-top:3rem;font-size:0.62rem;
+      letter-spacing:0.35em;color:#1a4025;
+      opacity:0;transition:opacity 0.5s;
+      animation:blink-enter 1.5s step-start infinite;
+    ">[ CLICK PARA ACCEDER AL SISTEMA ]</div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div id="splashBottom" style="
+    position:absolute;bottom:1.5rem;left:0;right:0;
+    text-align:center;font-size:0.52rem;
+    letter-spacing:0.3em;color:#0d2e12;
+    z-index:3;opacity:0;transition:opacity 0.8s;
+  ">ARMG//CARTO-SIGNIS//5771 — SISTEMA DE CAMPAÑA ARMAGEDDON — POR EL EMPERADOR</div>
+</div>
+
+<style>
+@keyframes blink-enter { 0%,49%{opacity:0.2} 50%,100%{opacity:1} }
+</style>
+
+<header class="main-header">
+
+<!-- ===== LOGIN OVERLAY ===== -->
+<div id="loginOverlay" style="
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(2,11,4,0.97);
+  z-index:88888;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:'Share Tech Mono',monospace;
+">
+  <!-- Scanlines -->
+  <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.2) 2px,rgba(0,0,0,0.2) 4px);pointer-events:none;"></div>
+
+  <div style="position:relative;z-index:2;width:100%;max-width:400px;padding:2rem;">
+    <!-- Header -->
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="font-family:'Orbitron',sans-serif;font-size:0.6rem;letter-spacing:0.4em;color:var(--text-muted);margin-bottom:0.5rem;">IDENTIFICACIÓN DE ACCESO</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--green);letter-spacing:0.2em;text-shadow:0 0 15px rgba(0,255,65,0.4);">VERIFICACIÓN</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--green);letter-spacing:0.2em;text-shadow:0 0 15px rgba(0,255,65,0.4);">DE IDENTIDAD</div>
+      <div style="height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);margin:1rem 0;box-shadow:0 0 8px rgba(0,255,65,0.3);"></div>
+    </div>
+
+    <!-- Role selector -->
+    <div style="display:flex;gap:0;margin-bottom:1.5rem;border:1px solid var(--border-bright);">
+      <button id="roleTabMaster" onclick="setLoginRole('master')" style="flex:1;padding:0.5rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;border:none;border-right:1px solid var(--border-bright);background:rgba(0,255,65,0.08);color:var(--green);cursor:pointer;transition:all 0.15s;">⚙ MAESTRO</button>
+      <button id="roleTabPlayer" onclick="setLoginRole('player')" style="flex:1;padding:0.5rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;border:none;border-right:1px solid var(--border-bright);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.15s;">⚔ JUGADOR</button>
+      <button id="roleTabViewer" onclick="setLoginRole('viewer')" style="flex:1;padding:0.5rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.15s;">👁 ESPECTADOR</button>
+    </div>
+
+    <!-- Faction selector (only for player) -->
+    <div id="factionSelectWrap" style="display:none;margin-bottom:1rem;">
+      <div style="font-size:0.52rem;letter-spacing:0.2em;color:var(--text-dim);margin-bottom:0.3rem;">TU FACCIÓN</div>
+      <select id="loginFaction" style="width:100%;background:var(--bg);border:1px solid var(--border-bright);color:var(--text-primary);padding:0.45rem 0.6rem;font-family:'Share Tech Mono',monospace;font-size:0.7rem;outline:none;">
+        <option value="">— Selecciona tu facción —</option>
+        <option>Lobos Espaciales</option>
+        <option>Astra Militarum</option>
+        <option>Manos de Hierro</option>
+        <option>El Celo Purificador</option>
+        <option>Manípulo Sigma-9</option>
+        <option>Guardia del Cuervo</option>
+        <option>Egresados de la Síderal Carrión</option>
+        <option>Caos Knights</option>
+        <option>Orkos</option>
+        <option>Adeptus Custodes</option>
+        <option>La Coalición del Amanecer Dorado</option>
+        <option>Herederos de Piolón</option>
+        <option>World Eaters</option>
+        <option>Death Guard</option>
+        <option>Eldar Oscuros</option>
+        <option>Corsarios Rojos</option>
+      </select>
+    </div>
+
+    <!-- Password field -->
+    <div id="passwordWrap" style="margin-bottom:1rem;">
+      <div style="font-size:0.52rem;letter-spacing:0.2em;color:var(--text-dim);margin-bottom:0.3rem;" id="pwLabel">CONTRASEÑA MAESTRA</div>
+      <input id="loginPassword" type="password"
+        style="width:100%;background:var(--bg);border:1px solid var(--border-bright);color:var(--green);padding:0.5rem 0.7rem;font-family:'Share Tech Mono',monospace;font-size:1rem;letter-spacing:0.3em;outline:none;transition:border-color 0.15s;"
+        placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <!-- Error msg -->
+    <div id="loginError" style="font-size:0.6rem;color:#ff4444;letter-spacing:0.15em;margin-bottom:0.8rem;min-height:1rem;text-align:center;"></div>
+
+    <!-- Submit -->
+    <button onclick="doLogin()" style="
+      width:100%;padding:0.7rem;
+      font-family:'Share Tech Mono',monospace;font-size:0.7rem;letter-spacing:0.3em;
+      background:rgba(0,255,65,0.06);border:1px solid var(--green-dark);color:var(--green-dim);
+      cursor:pointer;transition:all 0.15s;text-transform:uppercase;
+    " onmouseover="this.style.background='rgba(0,255,65,0.12)';this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+       onmouseout="this.style.background='rgba(0,255,65,0.06)';this.style.borderColor='var(--green-dark)';this.style.color='var(--green-dim)'">
+      ▶ AUTENTICAR
+    </button>
+
+    <!-- Viewer skip -->
+    <div id="viewerSkipWrap" style="display:none;text-align:center;margin-top:1rem;">
+      <button onclick="doLogin()" style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;background:none;border:none;color:var(--text-muted);cursor:pointer;text-decoration:underline;">
+        Entrar solo a ver →
+      </button>
+    </div>
+  </div>
+</div>
+  <div class="skull-divider">— ☩ —</div>
+  <h1 class="campaign-title">CAMPAÑA DE ARMAGEDDON</h1>
+  <p class="campaign-subtitle">Registro de Cruzada · Anno Domini 998.M41</p>
+  <div class="header-meta">
+    <div class="meta-item">Fuerza: <span>1000 PTS</span></div>
+    <div class="meta-item">Velocidad: <span>NORMAL</span></div>
+    <div class="meta-item">Fases: <span>4</span></div>
+    <div class="meta-item">Estado: <span id="headerStatus">FASE I ACTIVA</span></div>
+    <div class="meta-item" style="cursor:pointer;" onclick="showLogin()" title="Cambiar rol">
+      Acceso: <span id="authBadge" class="role-badge viewer" style="margin-left:4px;">👁 ESPECTADOR</span>
+    </div>
+  </div>
+  <div class="skull-divider" style="margin-top:1rem">— ☩ —</div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('overview')">Resumen</button>
+  <button class="nav-tab" onclick="showSection('battles')">Batallas</button>
+  <button class="nav-tab" onclick="showSection('vox')">Vox Transmisiones</button>
+  <button class="nav-tab" onclick="showSection('factions')">Facciones</button>
+  <button class="nav-tab" onclick="showSection('modifiers')">Modificadores</button>
+  <button class="nav-tab" onclick="showSection('requisicion')">Árbol Requisición</button>
+  <button class="nav-tab" onclick="showSection('mapa')">🗺 Mapa de Campaña</button>
+  <button class="nav-tab" onclick="showSection('timeline')">📜 Timeline</button>
+  <button class="nav-tab" onclick="showSection('biblioteca')">📁 Biblioteca</button>
+  <button class="nav-tab" onclick="showSection('matches')">⚔ Matches</button>
+</nav>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <div class="section active" id="section-overview">
+    <div class="phase-bar">
+      <span class="phase-label">FASE ACTIVA:</span>
+      <div class="phase-pip active" id="pip-0" onclick="setPhase(0)">I · Establecer el Frente</div>
+      <div class="phase-pip" id="pip-1" onclick="setPhase(1)">II · La Batalla se Intensifica</div>
+      <div class="phase-pip" id="pip-2" onclick="setPhase(2)">III · El Punto de Quiebre</div>
+      <div class="phase-pip" id="pip-3" onclick="setPhase(3)">IV · Destino de Armageddon</div>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="gold-divider"></div>
+    <div class="ornament">☩ ☩ ☩</div>
+    <div class="gold-divider"></div>
+    <div class="alliances-grid" id="alliancesGrid"></div>
+    <button class="end-phase-btn" onclick="endPhase()">⚔ CERRAR FASE Y ASIGNAR PUNTO DE CAMPAÑA ⚔</button>
+  </div>
+
+  <!-- BATTLES -->
+  <div class="section" id="section-battles">
+    <div class="battles-header">
+      <h2>REGISTRO DE BATALLA</h2>
+      <button class="add-btn" onclick="openAddBattle()">+ NUEVA BATALLA</button>
+    </div>
+    <div id="addBattleForm" style="display:none; background:var(--parchment-mid); border:1px solid var(--border); border-radius:4px; padding:1rem; margin-bottom:1rem;">
+      <h3 style="font-size:0.8rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:0.8rem;">REGISTRAR BATALLA</h3>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <select id="bp1" style="flex:1;min-width:120px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;"></select>
+        <select id="bp2" style="flex:1;min-width:120px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;"></select>
+        <input id="bpv1" type="number" placeholder="PV jugador 1" style="flex:1;min-width:100px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;">
+        <input id="bpv2" type="number" placeholder="PV jugador 2" style="flex:1;min-width:100px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;">
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <input id="bmission" placeholder="Misión jugada" style="flex:1;min-width:150px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;">
+        <select id="bphase" style="flex:1;min-width:120px;background:var(--parchment);border:1px solid var(--border);color:var(--text-primary);padding:0.45rem 0.7rem;font-family:'Crimson Text',serif;font-size:0.9rem;border-radius:2px;outline:none;">
+          <option value="0">Fase I</option>
+          <option value="1">Fase II</option>
+          <option value="2">Fase III</option>
+          <option value="3">Fase IV</option>
+        </select>
+        <button class="add-btn" onclick="addBattle()" style="padding:0.45rem 1rem;">REGISTRAR</button>
+        <button class="add-btn" onclick="document.getElementById('addBattleForm').style.display='none'" style="padding:0.45rem 1rem;border-color:var(--blood);color:#e08080;">CANCELAR</button>
+      </div>
+    </div>
+    <div class="battles-list" id="battlesList"></div>
+  </div>
+
+  <!-- VOX -->
+  <div class="section" id="section-vox">
+    <div class="vox-new">
+      <h3>NUEVA TRANSMISION VOX</h3>
+      <div class="vox-form">
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input id="voxSource" placeholder="Fuente / Narrador" style="flex:1;min-width:150px;">
+          <select id="voxAlliance" style="flex:1;min-width:120px;">
+            <option value="neutral">— Neutral —</option>
+            <option value="rompe">Rompepuertas</option>
+            <option value="profa">Profanadores</option>
+            <option value="incur">Incursores</option>
+          </select>
+          <select id="voxPhase" style="flex:1;min-width:120px;">
+            <option value="0">Fase I</option>
+            <option value="1">Fase II</option>
+            <option value="2">Fase III</option>
+            <option value="3">Fase IV</option>
+          </select>
+        </div>
+        <textarea id="voxText" placeholder="Escribe la transmisión narrativa aquí... Describe la batalla, el ambiente, los héroes caídos, los momentos épicos..."></textarea>
+        <button class="vox-submit" onclick="addVox()">⚡ TRANSMITIR</button>
+      </div>
+    </div>
+    <div class="vox-feed" id="voxFeed"></div>
+  </div>
+
+  <!-- FACTIONS -->
+  <div class="section" id="section-factions">
+    <div class="factions-grid" id="factionsGrid"></div>
+    <div class="add-faction-form">
+      <h3>AÑADIR FACCION</h3>
+      <div class="form-row">
+        <input id="fName" placeholder="Nombre del jugador / facción">
+        <input id="fFaction" placeholder="Facción (ej: Salamandras)">
+        <select id="fAlliance">
+          <option value="rompe">Rompepuertas</option>
+          <option value="profa">Profanadores</option>
+          <option value="incur">Incursores</option>
+        </select>
+        <button class="add-btn" onclick="addFaction()">+ AÑADIR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODIFIERS -->
+  <div class="section" id="section-modifiers">
+    <div class="modifiers-grid" id="modifiersGrid"></div>
+    <div class="add-modifier-form">
+      <h3>AÑADIR MODIFICADOR</h3>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <input id="modName" placeholder="Nombre del modificador" style="flex:2;min-width:150px;">
+        <select id="modFaction" style="flex:1;min-width:120px;margin-bottom:0;"></select>
+        <select id="modType" style="flex:1;min-width:120px;margin-bottom:0;">
+          <option value="exito">Exito</option>
+          <option value="fracaso">Fracaso</option>
+          <option value="especial">Especial</option>
+        </select>
+      </div>
+      <textarea id="modDesc" placeholder="Descripción del modificador / efecto en juego..."></textarea>
+      <button class="add-btn" onclick="addModifier()">+ AÑADIR MODIFICADOR</button>
+    </div>
+  </div>
+
+  <!-- REQUISICIÓN -->
+  <div class="section" id="section-requisicion">
+    <div id="reqContent"></div>
+  </div>
+
+  <!-- MAPA -->
+  <div class="section" id="section-mapa">
+    <div id="mapaContent"></div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section" id="section-timeline">
+    <div id="timelineContent"></div>
+  </div>
+
+  <!-- BIBLIOTECA -->
+  <div class="section" id="section-biblioteca">
+    <div id="bibliotecaContent"></div>
+  </div>
+
+  <!-- MATCHES -->
+  <div class="section" id="section-matches">
+    <div id="matchesContent"></div>
+  </div>
+
+</div>
+
+<footer class="imperium-footer">
+  POR EL EMPERADOR · ARMAGEDDON NO CAERÁ · 998.M41
+</footer>
+
+<script>
+const OBJECTIVES = {
+  rompe: [
+    { name: 'Estabilizar el Frente', how: 'Ser el vencedor de la batalla → 5 PE', success: 'Reclamar Colmenas + límite recursos sube a 250 pts', fail: 'Reforzar Línea Imperator + superan primer chequeo de acobardamiento automáticamente' },
+    { name: 'Reclamar las Colmenas Perdidas', how: '2+ unidades completamente en zona de despliegue enemiga → 5 PE', success: 'Arrasar Monolitos + pueden sacar 1 unidad de reserva en turno 3', fail: 'Luz en la Oscuridad + 1 unidad Infantería gana Avanzadilla 6"' },
+    { name: 'Reforzar la Línea Imperator', how: 'Ninguna unidad enemiga en tu zona de despliegue → 5 PE', success: 'Arrasar Monolitos + unidades Marcadas para la Grandeza ganan 1PX extra', fail: 'Luz en la Oscuridad + unidades enemigas no pueden desplegarse en tu zona' },
+    { name: 'Fase Final', how: 'Objetivo determinado por resultado de Fase III', success: '', fail: '' }
+  ],
+  profa: [
+    { name: 'Aterrizaje Planetario', how: 'Ser el vencedor de la batalla → 5 PE', success: 'Rituales Abominables + con 4+ en 1D6 al ganar batalla = 1 PR adicional', fail: 'Corromper los Yermos + Señor de la Guerra cancela acobardamiento aliado a 6"' },
+    { name: 'Rituales Abominables', how: 'Mitad o más de marcadores en tierra de nadie profanados → 5 PE', success: 'Alimentar la Tormenta + añadir/retirar 1 contador de disformidad por fase de mando', fail: 'Exigencias de los Dioses + unidades a mitad de efectivos tienen [Impactos Letales]' },
+    { name: 'Corromper los Yermos de Fuego', how: '3+ unidades a 9" o menos de un borde diferente del campo → 5 PE', success: 'Alimentar la Tormenta + repetir 1 tirada en tabla de Anomalías', fail: 'Exigencias de los Dioses + al gastar PM en estratagema con 5+ ganan 1PM' },
+    { name: 'Fase Final', how: 'Objetivo determinado por resultado de Fase III', success: '', fail: '' }
+  ],
+  incur: [
+    { name: 'Atrapados en Combate', how: 'Ser el vencedor de la batalla → 5 PE', success: 'Reliquias Olvidadas + Personaje puede ganar reliquia ancestral de cualquier rango', fail: 'Escalada + adquirir requisición Aumentar límite recursos cuesta 1 PR menos' },
+    { name: 'Reliquias Olvidadas', how: 'Unidad con más PX elimina una unidad enemiga → 5 PE', success: 'Decapitación + al eliminar Señor de la Guerra enemigo, todas sus unidades hacen acobardamiento', fail: 'Ensangrentado + 1 unidad puede elegir habilidad Infiltradores al declarar formaciones' },
+    { name: 'Escalada', how: '3+ unidades en cuartos diferentes del campo → 5 PE', success: 'Decapitación + cada unidad Línea de Batalla gana 1PX al final de cada batalla', fail: 'Ensangrentado + cuando un Personaje declara una carga puede repetir tiradas de carga' },
+    { name: 'Fase Final', how: 'Objetivo determinado por resultado de Fase III', success: '', fail: '' }
+  ]
+};
+
+let state = {
+  currentPhase: 0,
+  pe: { rompe: 0, profa: 0, incur: 0 },
+  campaignPoints: { rompe: 0, profa: 0, incur: 0 },
+  factions: [
+    { id: 1, name: 'Lobos Espaciales', faction: 'Space Marines', alliance: 'rompe', wins: 0, losses: 0 },
+    { id: 2, name: 'Astra Militarum', faction: 'Imperium', alliance: 'rompe', wins: 0, losses: 0 },
+    { id: 3, name: 'Manos de Hierro', faction: 'Space Marines', alliance: 'rompe', wins: 0, losses: 0 },
+    { id: 4, name: 'Death Guard', faction: 'Chaos Space Marines', alliance: 'profa', wins: 0, losses: 0 },
+    { id: 5, name: 'Devoradores de Mundos', faction: 'Chaos Space Marines', alliance: 'profa', wins: 0, losses: 0 },
+    { id: 6, name: 'Caos Knights', faction: 'Chaos Knights', alliance: 'incur', wins: 0, losses: 0 },
+    { id: 7, name: 'Orkos', faction: 'Xenos', alliance: 'incur', wins: 0, losses: 0 },
+    { id: 8, name: 'Adeptus Custodes', faction: 'Imperium', alliance: 'incur', wins: 0, losses: 0 }
+  ],
+  battles: [
+    { id: 1, p1: 'Manos de Hierro', p2: 'Devoradores de Mundos', pv1: null, pv2: null, winner: 'p1', mission: '', phase: 0 }
+  ],
+  vox: [
+    { id: 1, source: 'Vox Imperial · Castellano Holzer', alliance: 'rompe', phase: 0, text: 'Las colmenas de Armageddon han caído víctimas de la profanación y la destrucción. Los ciudadanos leales han muerto masacrados a millares. ¿Quién ejecutará la venganza del Dios Emperador? Esta carga bendita recae sobre nuestros hombros, hermanos. ¡Abrazadla con regocijo, hijos de Dorn, pues hoy acometemos Su sangrienta encomienda!', timestamp: new Date().toLocaleDateString('es-ES') }
+  ],
+  modifiers: [],
+  nextId: 100
+};
+
+// ── PERSISTENCE ──
+let _saveTimer = null;
+
+function save() {
+  if (auth && auth.role === 'viewer') return; // viewers never write
+  // 1. LocalStorage immediately
+  try { localStorage.setItem('armageddon_state', JSON.stringify(state)); } catch(e) {}
+  // 2. Firebase debounced 500ms
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    if (window.fbSave) window.fbSave(state);
+  }, 500);
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem('armageddon_state');
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+}
+
+function startFirebaseSync(onReady) {
+  if (!window.fbListen) {
+    if (onReady) onReady();
+    return;
+  }
+
+  let firstSnap = true;
+
+  window.fbListen((remoteState) => {
+    if (firstSnap) {
+      firstSnap = false;
+      if (remoteState) {
+        // Firebase has data — use it as source of truth
+        state = remoteState;
+        try { localStorage.setItem('armageddon_state', JSON.stringify(state)); } catch(e) {}
+        console.log('✅ Loaded from Firebase');
+      } else {
+        // Firebase empty — save our local state to it
+        console.log('📭 Firebase empty, pushing local state');
+        if (window.fbSave) window.fbSave(state);
+      }
+      if (onReady) onReady();
+      return;
+    }
+
+    // Subsequent updates from OTHER clients — apply and re-render
+    // Ignore if it matches what we just saved (our own echo)
+    const remoteJson = JSON.stringify(remoteState);
+    const localJson  = JSON.stringify(state);
+    if (remoteJson !== localJson && remoteState) {
+      console.log('🔄 Remote update from another client');
+      state = remoteState;
+      try { localStorage.setItem('armageddon_state', remoteJson); } catch(e) {}
+      initReqState();
+      initMapaState();
+      initBibState();
+      render();
+    }
+  });
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+  render();
+}
+
+function setPhase(i) {
+  if (!canEdit()) return;
+  state.currentPhase = i;
+  save();
+  render();
+}
+
+function getAllianceLabel(id) {
+  return { rompe: 'Rompepuertas', profa: 'Profanadores', incur: 'Incursores' }[id] || id;
+}
+function getAllianceMotto(id) {
+  return { rompe: 'Defensores del Trono de Oro', profa: 'Servidores de los Dioses Oscuros', incur: 'Forjadores de su propio destino' }[id] || '';
+}
+
+function renderOverview() {
+  const maxCP = Math.max(...Object.values(state.campaignPoints));
+  document.getElementById('summaryGrid').innerHTML = ['rompe','profa','incur'].map(id => `
+    <div class="summary-card ${state.campaignPoints[id] === maxCP && maxCP > 0 ? 'leader' : ''}">
+      <div class="sum-alliance">${getAllianceLabel(id).toUpperCase()}</div>
+      <div class="sum-cp">${state.campaignPoints[id]}</div>
+      <div class="sum-label">PUNTOS DE CAMPAÑA</div>
+      <div class="sum-pe">${state.pe[id]} PE esta fase</div>
+    </div>`).join('');
+
+  document.getElementById('alliancesGrid').innerHTML = ['rompe','profa','incur'].map(id => {
+    const players = state.factions.filter(f => f.alliance === id);
+    const obj = OBJECTIVES[id][state.currentPhase];
+    return `
+    <div class="alliance-card ${id}">
+      <div class="alliance-card-br"></div>
+      <div class="alliance-header">
+        <div class="alliance-name-block">
+          <h3>${getAllianceLabel(id).toUpperCase()}</h3>
+          <div class="alliance-motto">${getAllianceMotto(id)}</div>
+        </div>
+        <div class="alliance-score">
+          <div class="score-block">
+            <div class="score-num pe">${state.pe[id]}</div>
+            <div class="score-lbl">PE FASE</div>
+          </div>
+          <div class="score-divider"></div>
+          <div class="score-block">
+            <div class="score-num cp">${state.campaignPoints[id]}</div>
+            <div class="score-lbl">PTS CAMP.</div>
+          </div>
+        </div>
+      </div>
+      <div class="alliance-body">
+        <div class="players-list">
+          ${players.length ? players.map(p => `
+          <div class="player-item">
+            <div class="player-name-faction">
+              <div class="player-nm">${p.name}</div>
+              <div class="player-fc">${p.faction} · ${p.wins}V / ${p.losses}D</div>
+            </div>
+          </div>`).join('') : '<div class="empty-state">Sin facciones asignadas</div>'}
+        </div>
+        <div class="objective-block">
+          <div class="obj-phase-label">OBJETIVO NARRATIVO — FASE ${state.currentPhase + 1}</div>
+          <div class="obj-name">${obj.name}</div>
+          <div class="obj-how">${obj.how}</div>
+          <div class="obj-outcomes">
+            ${obj.success ? `<div class="obj-success">✓ Éxito: ${obj.success}</div>` : ''}
+            ${obj.fail ? `<div class="obj-fail">✗ Fracaso: ${obj.fail}</div>` : ''}
+          </div>
+        </div>
+        <div class="pe-controls-bar">
+          <span class="pe-ctrl-label">AJUSTAR PE MANUALMENTE</span>
+          <button class="pe-btn" onclick="adjustPE('${id}', -5)">−</button>
+          <span class="pe-display">${state.pe[id]}</span>
+          <button class="pe-btn" onclick="adjustPE('${id}', 5)">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  ['rompe','profa','incur'].forEach((id, i) => {
+    const pip = document.getElementById('pip-' + i);
+    if (pip) {
+      pip.className = 'phase-pip';
+      if (i === state.currentPhase) pip.classList.add('active');
+      else if (i < state.currentPhase) pip.classList.add('completed');
+    }
+  });
+
+  document.getElementById('headerStatus').textContent = `FASE ${['I','II','III','IV'][state.currentPhase]} ACTIVA`;
+}
+
+function adjustPE(alliance, amount) {
+  if (!canEdit()) return;
+  state.pe[alliance] = Math.max(0, state.pe[alliance] + amount);
+  // Update DOM immediately — don't wait for Firebase round-trip
+  document.querySelectorAll(`[data-pe="${alliance}"]`).forEach(el => el.textContent = state.pe[alliance]);
+  renderOverview();
+  save();
+}
+
+function endPhase() {
+  if (!canEdit()) { alert('⚠ Solo el Maestro de Campaña puede cerrar una fase.'); return; }
+  if (!confirm(`¿Cerrar Fase ${state.currentPhase + 1} y asignar Punto de Campaña al ganador?`)) return;
+  const maxPE = Math.max(...Object.values(state.pe));
+  if (maxPE > 0) {
+    ['rompe','profa','incur'].forEach(id => {
+      if (state.pe[id] === maxPE) state.campaignPoints[id]++;
+    });
+  }
+  if (state.currentPhase < 3) state.currentPhase++;
+  state.pe = { rompe: 0, profa: 0, incur: 0 };
+  save();
+  render();
+  alert(`Fase cerrada. ${state.currentPhase < 4 ? 'Comenzando Fase ' + ['I','II','III','IV'][state.currentPhase] : '¡Campaña finalizada!'}`)
+}
+
+function renderBattles() {
+  const list = document.getElementById('battlesList');
+  if (!state.battles.length) {
+    list.innerHTML = '<div class="empty-state">No hay batallas registradas aún. ¡Que comience la guerra!</div>';
+    return;
+  }
+
+  const findAlliance = (name) => {
+    const f = state.factions.find(f => f.name === name);
+    return f ? f.alliance : 'neutral';
+  };
+
+  list.innerHTML = state.battles.slice().reverse().map((b, ri) => {
+    const idx = state.battles.length - 1 - ri;
+    const a1 = findAlliance(b.p1);
+    const a2 = findAlliance(b.p2);
+    const allianceColors = { rompe: '#4a7ab5', profa: '#b22222', incur: '#5a8a4a', neutral: '#6b5a3a' };
+    const pvText = (b.pv1 !== null && b.pv2 !== null) ? ` (${b.pv1} vs ${b.pv2} PV)` : '';
+    const missionText = b.mission ? ` · ${b.mission}` : '';
+    const phaseText = `Fase ${['I','II','III','IV'][b.phase]}`;
+    let resultLabel = '';
+    if (b.winner === 'p1') resultLabel = `${b.p1} victorioso`;
+    else if (b.winner === 'p2') resultLabel = `${b.p2} victorioso`;
+    else if (b.winner === 'draw') resultLabel = 'Empate sangriento';
+    return `
+    <div class="battle-entry">
+      <div class="battle-header-row">
+        <span class="battle-num">#${state.battles.length - ri}</span>
+        <div class="battle-matchup">
+          <span class="battle-player" style="color:${allianceColors[a1]}">${b.p1}</span>
+          <span class="battle-vs">VS</span>
+          <span class="battle-player" style="color:${allianceColors[a2]}">${b.p2}</span>
+          <span style="font-size:0.7rem;color:var(--text-muted);margin-left:0.5rem;">${phaseText}${missionText}${pvText}</span>
+        </div>
+        ${resultLabel ? `<span style="font-size:0.72rem;color:var(--gold);font-family:'Cinzel',serif;letter-spacing:0.1em;">${resultLabel}</span>` : ''}
+        <div class="battle-result-btns">
+          <button class="result-btn ${b.winner==='p1'?'p1-win':''}" onclick="setBattleResult(${idx},'p1')">${b.p1.split(' ')[0]} gana</button>
+          <button class="result-btn ${b.winner==='draw'?'draw-sel':''}" onclick="setBattleResult(${idx},'draw')">Empate</button>
+          <button class="result-btn ${b.winner==='p2'?'p2-win':''}" onclick="setBattleResult(${idx},'p2')">${b.p2.split(' ')[0]} gana</button>
+        </div>
+        <button class="battle-delete" onclick="deleteBattle(${idx})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAddBattle() {
+  const form = document.getElementById('addBattleForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  const opts = state.factions.map(f => `<option value="${f.name}">${f.name} (${getAllianceLabel(f.alliance)})</option>`).join('');
+  document.getElementById('bp1').innerHTML = opts;
+  document.getElementById('bp2').innerHTML = opts;
+  document.getElementById('bphase').value = state.currentPhase;
+}
+
+function addBattle() {
+  if (!canEdit()) return;
+  const p1 = document.getElementById('bp1').value;
+  const p2 = document.getElementById('bp2').value;
+  const pv1 = document.getElementById('bpv1').value;
+  const pv2 = document.getElementById('bpv2').value;
+  const mission = document.getElementById('bmission').value;
+  const phase = parseInt(document.getElementById('bphase').value);
+  if (!p1 || !p2 || p1 === p2) return alert('Selecciona dos facciones diferentes.');
+
+  // Lookup player names for each faction (needed to distinguish duplicates)
+  const f1 = state.factions.find(f => f.faction === p1);
+  const f2 = state.factions.find(f => f.faction === p2);
+  const p1Name = f1?.name || '';
+  const p2Name = f2?.name || '';
+
+  // ⚠ Check 3-game limit — distinguish by faction+player
+  const phaseBattles = state.battles.filter(b => b.phase === phase);
+  const countP1 = phaseBattles.filter(b => b.p1 === p1Name || b.p2 === p1Name || b.p1 === p1 || b.p2 === p1).length;
+  const countP2 = phaseBattles.filter(b => b.p1 === p2Name || b.p2 === p2Name || b.p1 === p2 || b.p2 === p2).length;
+  const warnings = [];
+  if (countP1 >= 3) warnings.push(`⚠ ${p1} (${p1Name}) ya tiene ${countP1} partidas en esta fase (límite recomendado: 3)`);
+  if (countP2 >= 3) warnings.push(`⚠ ${p2} (${p2Name}) ya tiene ${countP2} partidas en esta fase (límite recomendado: 3)`);
+  if (warnings.length > 0) {
+    if (!confirm(warnings.join('\n') + '\n\n¿Registrar la batalla de todas formas?')) return;
+  }
+
+  const winner = pv1 && pv2 ? (parseInt(pv1) > parseInt(pv2) ? 'p1' : parseInt(pv2) > parseInt(pv1) ? 'p2' : 'draw') : null;
+  // Store pv1Name/pv2Name to distinguish duplicate factions
+  state.battles.push({ id: state.nextId++, p1, p2, pv1Name: p1Name, pv2Name: p2Name, pv1: pv1?parseInt(pv1):null, pv2: pv2?parseInt(pv2):null, winner, mission, phase });
+  if (winner) updateWinsLosses(p1, p2, winner);
+  if (winner && winner !== 'draw') {
+    const winnerF = state.factions.find(f => f.faction === (winner === 'p1' ? p1 : p2));
+    if (winnerF) state.pe[winnerF.alliance] += 5;
+  }
+  document.getElementById('addBattleForm').style.display = 'none';
+  save();
+  render();
+}
+
+function updateWinsLosses(p1, p2, winner) {
+  const f1 = state.factions.find(f => f.name === p1);
+  const f2 = state.factions.find(f => f.name === p2);
+  if (winner === 'p1') { if(f1) f1.wins++; if(f2) f2.losses++; }
+  else if (winner === 'p2') { if(f2) f2.wins++; if(f1) f1.losses++; }
+}
+
+function setBattleResult(idx, result) {
+  if (!canEdit()) return;
+  const b = state.battles[idx];
+  const oldWinner = b.winner;
+  if (oldWinner && oldWinner !== 'draw') {
+    const oldF = state.factions.find(f => f.name === (oldWinner === 'p1' ? b.p1 : b.p2));
+    if (oldF) { state.pe[oldF.alliance] = Math.max(0, state.pe[oldF.alliance] - 5); oldF.wins = Math.max(0, oldF.wins - 1); }
+    const loserF = state.factions.find(f => f.name === (oldWinner === 'p1' ? b.p2 : b.p1));
+    if (loserF) loserF.losses = Math.max(0, loserF.losses - 1);
+  }
+  b.winner = result;
+  if (result !== 'draw') {
+    const winnerF = state.factions.find(f => f.name === (result === 'p1' ? b.p1 : b.p2));
+    if (winnerF) { state.pe[winnerF.alliance] += 5; winnerF.wins++; }
+    const loserF = state.factions.find(f => f.name === (result === 'p1' ? b.p2 : b.p1));
+    if (loserF) loserF.losses++;
+  }
+  save();
+  render();
+}
+
+function deleteBattle(idx) {
+  if (!canEdit()) return;
+  if (!confirm('¿Eliminar esta batalla del registro?')) return;
+  state.battles.splice(idx, 1);
+  save();
+  render();
+}
+
+function renderVox() {
+  const feed = document.getElementById('voxFeed');
+  if (!state.vox.length) {
+    feed.innerHTML = '<div class="empty-state">El vox permanece en silencio... por ahora.</div>';
+    return;
+  }
+  feed.innerHTML = state.vox.slice().reverse().map((v, ri) => {
+    const idx = state.vox.length - 1 - ri;
+    return `
+    <div class="vox-entry ${v.alliance}">
+      <button class="vox-delete" onclick="deleteVox(${idx})">✕</button>
+      <div class="vox-meta">
+        <span class="vox-source">${v.source || 'Transmisión anónima'}</span>
+        <span class="vox-phase-tag">· FASE ${['I','II','III','IV'][v.phase]}</span>
+        <span class="vox-timestamp">${v.timestamp}</span>
+      </div>
+      <div class="vox-text">"${v.text}"</div>
+    </div>`;
+  }).join('');
+}
+
+function addVox() {
+  if (!auth.role) return; // must be logged in, but players can also write
+  const text = document.getElementById('voxText').value.trim();
+  if (!text) return;
+  // Auto-fill source with player's faction if they're a player
+  const source = document.getElementById('voxSource').value.trim() ||
+    (auth.role === 'player' ? auth.faction : 'Transmisión anónima');
+  const alliance = document.getElementById('voxAlliance').value ||
+    (auth.role === 'player' ? (state.factions.find(f=>f.faction===auth.faction)?.alliance || 'neutral') : 'neutral');
+  state.vox.push({
+    id: state.nextId++,
+    source,
+    alliance,
+    phase: parseInt(document.getElementById('voxPhase').value),
+    text,
+    timestamp: new Date().toLocaleDateString('es-ES')
+  });
+  document.getElementById('voxText').value = '';
+  document.getElementById('voxSource').value = '';
+  save();
+  render();
+}
+
+function deleteVox(idx) {
+  if (!canEdit()) return;
+  state.vox.splice(idx, 1);
+  save();
+  render();
+}
+
+function renderFactions() {
+  const grid = document.getElementById('factionsGrid');
+  const modSel = document.getElementById('modFaction');
+  const bp1 = document.getElementById('bp1');
+  const bp2 = document.getElementById('bp2');
+  const opts = state.factions.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
+  if (modSel) modSel.innerHTML = opts;
+
+  const allianceTag = { rompe: 'tag-rompe', profa: 'tag-profa', incur: 'tag-incur' };
+  grid.innerHTML = state.factions.map((f, i) => `
+    <div class="faction-card">
+      <div class="faction-card-header">
+        <div class="faction-nm">${f.name}</div>
+        <span class="faction-alliance-tag ${allianceTag[f.alliance]}">${getAllianceLabel(f.alliance).toUpperCase()}</span>
+      </div>
+      <div class="faction-player">${f.faction}</div>
+      <div class="faction-stats">
+        <span>Victorias: <span>${f.wins}</span></span>
+        <span>Derrotas: <span>${f.losses}</span></span>
+        <span>Partidas: <span>${f.wins + f.losses}</span></span>
+        <button class="faction-delete" onclick="deleteFaction(${i})">✕ Eliminar</button>
+      </div>
+    </div>`).join('');
+}
+
+function addFaction() {
+  if (!canEdit()) return;
+  const name = document.getElementById('fName').value.trim();
+  const faction = document.getElementById('fFaction').value.trim();
+  const alliance = document.getElementById('fAlliance').value;
+  if (!name || !faction) return alert('Introduce nombre y facción.');
+  state.factions.push({ id: state.nextId++, name, faction, alliance, wins: 0, losses: 0 });
+  document.getElementById('fName').value = '';
+  document.getElementById('fFaction').value = '';
+  save();
+  render();
+}
+
+function deleteFaction(idx) {
+  if (!canEdit()) return;
+  if (!confirm('¿Eliminar esta facción?')) return;
+  state.factions.splice(idx, 1);
+  save();
+  render();
+}
+
+function renderModifiers() {
+  const grid = document.getElementById('modifiersGrid');
+  const typeLabel = { exito: 'Exito', fracaso: 'Fracaso', especial: 'Especial' };
+  const typeCls = { exito: 'mod-exito', fracaso: 'mod-fracaso', especial: 'mod-especial' };
+  if (!state.modifiers.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No hay modificadores activos. Los modificadores se otorgan al completar o fallar objetivos narrativos.</div>';
+  } else {
+    grid.innerHTML = state.modifiers.map((m, i) => `
+    <div class="modifier-card">
+      <div class="modifier-header">
+        <div class="modifier-name">${m.name}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="modifier-type ${typeCls[m.type]}">${typeLabel[m.type].toUpperCase()}</span>
+          <button class="modifier-delete" onclick="deleteModifier(${i})">✕</button>
+        </div>
+      </div>
+      <div class="modifier-faction">${m.faction}</div>
+      <div class="modifier-desc">${m.desc}</div>
+    </div>`).join('');
+  }
+  const modSel = document.getElementById('modFaction');
+  if (modSel) modSel.innerHTML = state.factions.map(f => `<option value="${f.name}">${f.name}</option>`).join('');
+}
+
+function addModifier() {
+  if (!canEdit()) return;
+  const name = document.getElementById('modName').value.trim();
+  const faction = document.getElementById('modFaction').value;
+  const type = document.getElementById('modType').value;
+  const desc = document.getElementById('modDesc').value.trim();
+  if (!name || !desc) return alert('Introduce nombre y descripción.');
+  state.modifiers.push({ id: state.nextId++, name, faction, type, desc });
+  document.getElementById('modName').value = '';
+  document.getElementById('modDesc').value = '';
+  save();
+  render();
+}
+
+function deleteModifier(idx) {
+  if (!canEdit()) return;
+  state.modifiers.splice(idx, 1);
+  save();
+  render();
+}
+
+function render() {
+  const active = document.querySelector('.section.active');
+  if (!active) return;
+  const id = active.id.replace('section-', '');
+  if (id === 'overview') renderOverview();
+  else if (id === 'battles') renderBattles();
+  else if (id === 'vox') renderVox();
+  else if (id === 'factions') renderFactions();
+  else if (id === 'modifiers') renderModifiers();
+  else if (id === 'requisicion') renderRequisicion();
+  else if (id === 'mapa') renderMapa();
+  else if (id === 'timeline') renderTimeline();
+  else if (id === 'biblioteca') renderBiblioteca();
+  else if (id === 'matches') renderMatches();
+
+  // After render, block edit controls for non-masters
+  if (!canEdit()) {
+    const activeEl = document.querySelector('.section.active');
+    if (activeEl && activeEl.id !== 'section-requisicion') {
+      const isVox = activeEl.id === 'section-vox';
+      activeEl.querySelectorAll('.add-btn, .pe-btn, .battle-delete, .vox-delete, .faction-delete, .modifier-delete, .bib-add-btn, .bib-del-btn, .end-phase-btn, .mapa-control-select, .req-open-btn, .req-fc-pr-btn, .req-add-ok').forEach(el => {
+        el.style.opacity = '0.3';
+        el.style.pointerEvents = 'none';
+      });
+      activeEl.querySelectorAll('#addBattleForm, .add-faction-form, .add-modifier-form, .bib-add-form').forEach(el => {
+        el.style.opacity = '0.3';
+        el.style.pointerEvents = 'none';
+      });
+      // Only block vox-new for viewers, not players
+      if (!isVox || auth.role === 'viewer') {
+        activeEl.querySelectorAll('.vox-new, .vox-submit').forEach(el => {
+          el.style.opacity = '0.3';
+          el.style.pointerEvents = 'none';
+        });
+      }
+    }
+  }
+}
+
+
+// ===== REQUISICIÓN POR FACCIÓN =====
+
+const FACCIONES_REQ = [
+  // ROMPEPUERTAS
+  { id:'lobos',    name:'Lobos Espaciales',           alliance:'rompe', codex:'Space Wolves' },
+  { id:'astra',    name:'Astra Militarum',             alliance:'rompe', codex:'Astra Militarum' },
+  { id:'manos',    name:'Manos de Hierro',             alliance:'rompe', codex:'Iron Hands' },
+  { id:'celo',     name:'El Celo Purificador',         alliance:'rompe', codex:'Space Marines' },
+  { id:'sigma',    name:'Manípulo Sigma-9',            alliance:'rompe', codex:'Adeptus Mechanicus' },
+  { id:'cuervo',   name:'Guardia del Cuervo',          alliance:'rompe', codex:'Raven Guard' },
+  { id:'egresados',name:'Egresados de la Síderal Carrión', alliance:'rompe', codex:'Space Marines' },
+  // INCURSORES
+  { id:'knights',  name:'Caos Knights',                alliance:'incur', codex:'Chaos Knights' },
+  { id:'orkos',    name:'Orkos',                       alliance:'incur', codex:'Orks' },
+  { id:'custodes', name:'Adeptus Custodes',            alliance:'incur', codex:'Adeptus Custodes' },
+  { id:'coalicion',name:'La Coalición del Amanecer Dorado', alliance:'incur', codex:'Xenos' },
+  { id:'piolon',   name:'Herederos de Piolón',         alliance:'incur', codex:'Space Marines Caos' },
+  // PROFANADORES
+  { id:'worldeaters',name:'World Eaters',              alliance:'profa', codex:'World Eaters' },
+  { id:'deathguard', name:'Death Guard',               alliance:'profa', codex:'Death Guard' },
+  { id:'eldaro',     name:'Eldar Oscuros',             alliance:'profa', codex:'Drukhari' },
+  { id:'corsarios',  name:'Corsarios Rojos',           alliance:'profa', codex:'Space Marines Caos' },
+];
+
+// Init req state per faction - driven by state.factions
+function initReqState() {
+  if (!state.req2) state.req2 = {};
+  // Add any missing factions from state.factions
+  state.factions.forEach(f => {
+    const fid = String(f.id || f.faction.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''));
+    if (!state.req2[fid]) state.req2[fid] = { pr: 3, mejoras: [] };
+  });
+}
+
+let reqFilter = 'all';
+
+function renderRequisicion() {
+  initReqState();
+  const content = document.getElementById('reqContent');
+
+  // Build faction list FROM state.factions (the actual registered factions)
+  const activeFactions = state.factions.map(f => ({
+    id: String(f.id || f.faction.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'')),
+    name: f.faction,
+    player: f.name,
+    alliance: f.alliance,
+  }));
+
+  // Ensure req2 state exists for each active faction
+  activeFactions.forEach(f => {
+    if (!state.req2[f.id]) state.req2[f.id] = { pr: 3, mejoras: [] };
+  });
+
+  const allianceLabel = { rompe:'Rompepuertas', profa:'Profanadores', incur:'Incursores', all:'Todas' };
+  const visibleFactions = reqFilter === 'all'
+    ? activeFactions
+    : activeFactions.filter(f => f.alliance === reqFilter);
+
+  const totalMejoras = activeFactions.reduce((s,f) => s + (state.req2[f.id]?.mejoras?.length||0), 0);
+
+  if (activeFactions.length === 0) {
+    content.innerHTML = `
+    <div class="req-top"><h2>⬡ REGISTRO DE REQUISICIÓN</h2></div>
+    <div class="empty-state" style="border:1px solid var(--border);background:var(--bg-panel);padding:3rem;">
+      — No hay facciones registradas —<br>
+      <span style="font-size:0.6rem;color:var(--text-dim);">Ve a la pestaña "Facciones" y añade los ejércitos primero.</span>
+    </div>`;
+    return;
+  }
+
+  let html = `
+  <div class="req-top">
+    <h2>⬡ REGISTRO DE REQUISICIÓN</h2>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--text-dim);letter-spacing:0.15em;">${activeFactions.length} FACCIONES · ${totalMejoras} MEJORAS ACTIVAS</span>
+  </div>
+  <div class="req-filter-bar">
+    <button class="req-filter-btn ${reqFilter==='all'?'active':''}" onclick="setReqFilter('all')">◈ TODAS</button>
+    <button class="req-filter-btn rompe ${reqFilter==='rompe'?'active rompe':''}" onclick="setReqFilter('rompe')">◈ ROMPEPUERTAS</button>
+    <button class="req-filter-btn profa ${reqFilter==='profa'?'active profa':''}" onclick="setReqFilter('profa')">◈ PROFANADORES</button>
+    <button class="req-filter-btn incur ${reqFilter==='incur'?'active incur':''}" onclick="setReqFilter('incur')">◈ INCURSORES</button>
+  </div>
+  <div class="req-faction-grid">`;
+
+  if (visibleFactions.length === 0) {
+    html += `<div class="empty-state" style="grid-column:1/-1;border:1px solid var(--border);background:var(--bg-panel);padding:2rem;">— Sin facciones en esta alianza —</div>`;
+  }
+  visibleFactions.forEach(f => {
+    const fs = state.req2[f.id] || { pr: 3, mejoras: [] };
+    const totalGastado = fs.mejoras.reduce((s,m) => s + (m.cost||0), 0);
+      const canEdit = canEditFaction(f.name);
+      html += `
+    <div class="req-faction-card ${f.alliance}">
+      <div class="req-fc-head">
+        <div>
+          <div class="req-fc-name">${f.name}</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.5rem;color:var(--text-dim);letter-spacing:0.1em;margin-top:2px;">${f.player ? f.player+' · ' : ''}${allianceLabel[f.alliance].toUpperCase()}</div>
+        </div>
+        <div class="req-fc-pr-block">
+          <div style="text-align:right">
+            <div class="req-fc-pr-label">PR DISP.</div>
+            <div class="req-fc-pr-val">${fs.pr}</div>
+          </div>
+          <div class="req-fc-pr-btns" ${canEdit?'':'style="opacity:0.3;pointer-events:none;"'}>
+            <button class="req-fc-pr-btn" onclick="adjFacPR('${f.id}',1)" title="+1 PR">+</button>
+            <button class="req-fc-pr-btn" onclick="adjFacPR('${f.id}',-1)" title="-1 PR">−</button>
+          </div>
+        </div>
+      </div>
+      <div class="req-mejoras" id="mejoras-${f.id}">
+        ${fs.mejoras.length === 0
+          ? `<div class="req-mejoras-empty">— Sin mejoras registradas —</div>`
+          : fs.mejoras.map((m,i) => `
+          <div class="req-mejora-item">
+            <span class="req-mejora-cost-badge">◈${m.cost} PR</span>
+            <span class="req-mejora-text">${m.nombre}</span>
+            ${canEdit ? `<button class="req-mejora-del" onclick="delMejora('${f.id}',${i})" title="Eliminar mejora">✕</button>` : ''}
+          </div>`).join('')
+        }
+      </div>
+      <div class="req-add-form" id="addform-${f.id}">
+        <input class="req-add-input" id="inp-nombre-${f.id}" placeholder="Nombre de la mejora..." />
+        <input class="req-add-cost" id="inp-cost-${f.id}" type="number" min="0" max="99" placeholder="PR" value="1"/>
+        <button class="req-add-ok" onclick="addMejora('${f.id}')">+ REGISTRAR</button>
+        <button class="req-add-cancel" onclick="closeAddForm('${f.id}')">✕</button>
+      </div>
+      <div class="req-fc-foot">
+        <div class="req-fc-total">GASTADO: <span>${totalGastado} PR</span> · MEJORAS: <span>${fs.mejoras.length}</span></div>
+        ${canEdit ? `<button class="req-open-btn" onclick="toggleAddForm('${f.id}')">+ AÑADIR MEJORA</button>` : ''}
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  content.innerHTML = html;
+}
+
+function setReqFilter(filter) {
+  reqFilter = filter;
+  renderRequisicion();
+}
+
+function adjFacPR(fid, delta) {
+  if (!auth.role) return;
+  // Find faction name for this fid to check player permissions
+  const f = state.factions.find(f => String(f.id) === String(fid) || f.faction.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'') === fid);
+  if (!canEditFaction(f ? f.faction : '')) return;
+  initReqState();
+  state.req2[fid].pr = Math.max(0, state.req2[fid].pr + delta);
+  renderRequisicion(); // render first, save after
+  save();
+}
+
+function addMejora(fid) {
+  if (!auth.role) return;
+  const f = state.factions.find(f => String(f.id) === String(fid) || f.faction.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'') === fid);
+  if (!canEditFaction(f ? f.faction : '')) return;
+  initReqState();
+  const nombre = document.getElementById('inp-nombre-'+fid).value.trim();
+  const cost = parseInt(document.getElementById('inp-cost-'+fid).value) || 0;
+  if (!nombre) return;
+  state.req2[fid].pr = Math.max(0, state.req2[fid].pr - cost);
+  state.req2[fid].mejoras.push({ nombre, cost, fecha: new Date().toLocaleDateString('es-ES') });
+  renderRequisicion();
+  save();
+}
+
+function delMejora(fid, idx) {
+  if (!auth.role) return;
+  const f = state.factions.find(f => String(f.id) === String(fid) || f.faction.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'') === fid);
+  if (!canEditFaction(f ? f.faction : '')) return;
+  initReqState();
+  const m = state.req2[fid].mejoras[idx];
+  if (!confirm(`¿Eliminar "${m.nombre}" y devolver ${m.cost} PR?`)) return;
+  state.req2[fid].pr += m.cost;
+  state.req2[fid].mejoras.splice(idx, 1);
+  renderRequisicion();
+  save();
+}
+
+function toggleAddForm(fid) {
+  const form = document.getElementById('addform-'+fid);
+  form.classList.toggle('open');
+  if (form.classList.contains('open')) {
+    document.getElementById('inp-nombre-'+fid).focus();
+  }
+}
+
+function closeAddForm(fid) {
+  document.getElementById('addform-'+fid).classList.remove('open');
+}
+
+// ===== MAPA DE CAMPAÑA =====
+const FACTION_COLORS = {
+  'Ninguno':            '#1a4025',
+  'Lobos Espaciales':   '#4466aa',
+  'Astra Militarum':    '#556633',
+  'Manos de Hierro':    '#556677',
+  'Celo Purificador':   '#aa8800',
+  'Manípulo Sigma-9':   '#887733',
+  'Guardia del Cuervo': '#334455',
+  'Egresados':          '#226644',
+  'Caos Knights':       '#883322',
+  'Orkos':              '#448822',
+  'Custodes':           '#aa8800',
+  'Coalición Dorada':   '#ccaa00',
+  'Herederos de Piolón':'#773388',
+  'World Eaters':       '#cc2222',
+  'Death Guard':        '#446622',
+  'Eldar Oscuros':      '#553377',
+  'Corsarios Rojos':    '#992222',
+  'Neutral/Estratégico':'#335533',
+};
+const ALL_FACTIONS_MAP = Object.keys(FACTION_COLORS);
+const TIPO_COLORS = {
+  'Colmena':'#00aa55','Fortaleza':'#aa8800','Línea Def.':'#0055cc','Región':'#336633','Zona':'#444422'
+};
+
+const TERRITORIES = {
+  prime: [
+    { id:'col-volcanus',  name:'Colmena Volcanus',      x:200, y:310, tipo:'Colmena',    desc:'Colmena principal de Armageddon Prime.' },
+    { id:'col-tempestora',name:'Colmena Tempestora',    x:210, y:135, tipo:'Colmena',    desc:'Colmena norte, cerca de la Grieta de Mannheim.' },
+    { id:'llanuras',      name:'Llanuras de Anthrand',  x:295, y:430, tipo:'Región',     desc:'Vastas llanuras de ceniza al sur de las Montañas Volcanus.' },
+    { id:'mont-volcanus', name:'Montañas Volcanus',     x:245, y:340, tipo:'Región',     desc:'Cordillera central. Controlarla significa dominar los pasos.' },
+    { id:'jungla',        name:'Jungla Ecuatorial',     x:430, y:330, tipo:'Región',     desc:'Densa jungla al este. Difícil de cruzar.' },
+    { id:'cienaga',       name:'Ciénaga de la Muerte',  x:390, y:220, tipo:'Región',     desc:'Pantanos al noreste. Terreno casi infranqueable.' },
+    { id:'baterias',      name:'Baterías Artilleras',   x:220, y:395, tipo:'Fortaleza',  desc:'Posiciones de artillería pesada.' },
+    { id:'grieta',        name:'Grieta de Mannheim',    x:130, y:295, tipo:'Zona',       desc:'Grieta geológica al oeste.' },
+    { id:'linea-or',      name:'Línea Orientum',        x:295, y:395, tipo:'Línea Def.', desc:'Línea defensiva oriental.' },
+    { id:'linea-mer',     name:'Línea Meridiem',        x:250, y:430, tipo:'Línea Def.', desc:'Línea defensiva sur.' },
+    { id:'cuenca',        name:'Cuenca de Porungi',     x:410, y:455, tipo:'Zona',       desc:'Cuenca estratégica al sureste.' },
+  ],
+  secundus: [
+    { id:'col-hades',     name:'Colmena Hades',         x:170, y:185, tipo:'Colmena',   desc:'Ruinas de la gran colmena. Combates encarnizados.' },
+    { id:'col-thoraddis', name:'Colmena Thoraddis',     x:390, y:145, tipo:'Colmena',   desc:'Colmena nororiental destruida.' },
+    { id:'col-infernus',  name:'Colmena Infernus',      x:120, y:340, tipo:'Colmena',   desc:'Colmena occidental, en disputa activa.' },
+    { id:'col-tartarus',  name:'Colmena Tartarus',      x:450, y:430, tipo:'Colmena',   desc:'Colmena sur, grandes bajas.' },
+    { id:'col-acheron',   name:'Colmena Acheron',       x:430, y:270, tipo:'Colmena',   desc:'Colmena este, posición clave.' },
+    { id:'col-tramo',     name:'Colmena Tramo del Infierno',x:290,y:455,tipo:'Colmena', desc:'Colmena sur central.' },
+    { id:'puente',        name:'Puente Eumendies',      x:240, y:215, tipo:'Fortaleza',  desc:'Único paso sobre el Río Eumendies.' },
+    { id:'linea-imp',     name:'Línea Imperator',       x:385, y:215, tipo:'Línea Def.', desc:'Líneas de trinchera en estratos.' },
+    { id:'mont-diablo',   name:'Montañas Diablo',       x:255, y:320, tipo:'Región',    desc:'Cordillera central de Secundus.' },
+    { id:'forja-diabolus',name:'Forja Diabolus',        x:265, y:280, tipo:'Fortaleza',  desc:'Complejo industrial vital.' },
+    { id:'forja-inf-sur', name:'Forja Infernus Sur',    x:115, y:390, tipo:'Fortaleza',  desc:'Instalación de forja secundaria.' },
+    { id:'cueva-diabolus',name:'Cueva Diabolus',        x:145, y:220, tipo:'Zona',      desc:'Complejo de cuevas al oeste.' },
+    { id:'puerto-fenix',  name:'Puerto Victorinius',    x:95,  y:100, tipo:'Fortaleza',  desc:'Puerto espacial en la Isla Fénix.' },
+    { id:'cementerio',    name:'Cementerio de Titanes', x:450, y:165, tipo:'Zona',      desc:'Graveyard de Titanes caídos.' },
+    { id:'paramos',       name:'Páramos de Ceniza',     x:430, y:215, tipo:'Región',    desc:'Páramos desolados al este.' },
+    { id:'baluarte',      name:'Baluarte Estigio',      x:185, y:390, tipo:'Fortaleza',  desc:'Baluarte defensivo.' },
+  ]
+};
+
+let mapaActiveRegion = 'prime';
+let mapaSelectedTerritory = null;
+let mapaTool = 'select'; // 'select' | 'avanzadilla' | 'batalla' | 'vector' | 'borrar'
+let mapaAnnotColor = '#00ff41';
+let mapaAnnotLabel = '';
+// For vector drawing
+let vectorStart = null;
+let mapaCanvas = null;
+let mapaCtx = null;
+const ANNOT_COLORS = ['#00ff41','#ff4444','#4488ff','#ffaa00','#ff44ff','#44ffff','#ffffff'];
+
+function initMapaState() {
+  if (!state.mapa) state.mapa = { prime: {}, secundus: {} };
+  if (!state.mapa.annotations) state.mapa.annotations = { prime: [], secundus: [] };
+  TERRITORIES.prime.forEach(t => { if (!state.mapa.prime[t.id]) state.mapa.prime[t.id] = 'Ninguno'; });
+  TERRITORIES.secundus.forEach(t => { if (!state.mapa.secundus[t.id]) state.mapa.secundus[t.id] = 'Ninguno'; });
+  if (!state.mapa.annotations.prime) state.mapa.annotations.prime = [];
+  if (!state.mapa.annotations.secundus) state.mapa.annotations.secundus = [];
+}
+
+function renderMapa() {
+  initMapaState();
+  const content = document.getElementById('mapaContent');
+  const territories = TERRITORIES[mapaActiveRegion];
+  const mapState = state.mapa[mapaActiveRegion];
+  const annotations = state.mapa.annotations[mapaActiveRegion] || [];
+
+  const counts = {};
+  Object.values(mapState).forEach(f => { if(f!=='Ninguno') counts[f] = (counts[f]||0)+1; });
+
+  const sel = mapaSelectedTerritory && territories.find(t => t.id === mapaSelectedTerritory);
+  const allianceFactions = [...state.factions.map(f=>f.faction), ...ALL_FACTIONS_MAP.filter(f=>f!=='Ninguno')];
+  const uniqueFactions = [...new Set(allianceFactions)];
+
+  const detailHTML = sel ? `
+    <h3>${sel.name}</h3>
+    <div class="mapa-detail-label">TIPO</div><div class="mapa-detail-value">${sel.tipo}</div>
+    <div class="mapa-detail-label">DESCRIPCIÓN</div><div class="mapa-detail-desc">${sel.desc}</div>
+    <div class="mapa-detail-label">CONTROL</div>
+    <select class="mapa-control-select" onchange="setTerritoryControl('${sel.id}',this.value)">
+      <option value="Ninguno">— Sin control —</option>
+      ${uniqueFactions.map(f=>`<option value="${f}" ${mapState[sel.id]===f?'selected':''}>${f}</option>`).join('')}
+    </select>` :
+    `<div style="color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:0.62rem;padding-top:0.3rem;">— Selecciona un territorio —</div>`;
+
+  const statRows = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([f,c])=>`
+    <div class="stat-row">
+      <span class="stat-name"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${FACTION_COLORS[f]||'#444'};margin-right:4px;"></span>${f}</span>
+      <span class="stat-val">${c}</span>
+    </div>`).join('');
+
+  const annotListHTML = annotations.length === 0
+    ? `<div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-dim);">— Sin anotaciones —</div>`
+    : annotations.map((a,i)=>`
+      <div class="annot-item">
+        <div class="annot-item-dot" style="background:${a.color};box-shadow:0 0 4px ${a.color};"></div>
+        <span class="annot-item-label">${a.label||'Sin etiqueta'}</span>
+        <span class="annot-item-type">${a.type==='avanzadilla'?'AVZ':a.type==='batalla'?'BTL':'VEC'}</span>
+        <button class="annot-item-del" onclick="deleteAnnotation(${i})">✕</button>
+      </div>`).join('');
+
+  const colorSwatches = ANNOT_COLORS.map(c=>`
+    <div class="annot-color-swatch ${c===mapaAnnotColor?'selected':''}"
+      style="background:${c};"
+      onclick="setAnnotColor('${c}')"></div>`).join('');
+
+  const toolEdit = canEdit();
+
+  content.innerHTML = `
+  <div class="mapa-top">
+    <h2>◈ MAPA DE CAMPAÑA</h2>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--text-dim);letter-spacing:0.15em;">${territories.length} TERRITORIOS · ${Object.values(mapState).filter(f=>f!=='Ninguno').length} CONTROLADOS · ${annotations.length} ANOTACIONES</span>
+  </div>
+  <div class="mapa-region-tabs">
+    <button class="mapa-region-tab ${mapaActiveRegion==='prime'?'active':''}" onclick="setMapaRegion('prime')">◈ ARMAGEDDON PRIME</button>
+    <button class="mapa-region-tab ${mapaActiveRegion==='secundus'?'active':''}" onclick="setMapaRegion('secundus')">◈ ARMAGEDDON SECUNDUS</button>
+  </div>
+  ${toolEdit ? `
+  <div class="mapa-toolbar">
+    <button class="mapa-tool-btn ${mapaTool==='select'?'active':''}" onclick="setMapaTool('select')">⊹ SELECCIONAR</button>
+    <button class="mapa-tool-btn ${mapaTool==='avanzadilla'?'active':''}" onclick="setMapaTool('avanzadilla')">▲ AVANZADILLA</button>
+    <button class="mapa-tool-btn ${mapaTool==='batalla'?'active':''}" onclick="setMapaTool('batalla')">◎ ZONA DE BATALLA</button>
+    <button class="mapa-tool-btn ${mapaTool==='vector'?'active':''}" onclick="setMapaTool('vector')">→ VECTOR DE ATAQUE</button>
+    <button class="mapa-tool-btn danger ${mapaTool==='borrar'?'active':''}" onclick="setMapaTool('borrar')">✕ BORRAR</button>
+  </div>` : ''}
+  <div class="mapa-layout">
+    <div>
+      <div class="mapa-canvas-wrap">
+        <canvas id="mapaCanvas" width="700" height="560" style="width:100%;height:auto;display:block;cursor:${mapaTool==='select'?'crosshair':mapaTool==='borrar'?'not-allowed':'cell'};"></canvas>
+      </div>
+    </div>
+    <div class="mapa-sidebar">
+      <div class="mapa-territory-detail">${detailHTML}</div>
+      ${toolEdit ? `
+      <div class="mapa-annot-form">
+        <h4>— AÑADIR ANOTACIÓN —</h4>
+        <div class="annot-type-pick">
+          <button class="annot-type-btn ${mapaTool==='avanzadilla'?'active':''}" onclick="setMapaTool('avanzadilla')">▲ AVANZADILLA</button>
+          <button class="annot-type-btn ${mapaTool==='batalla'?'active':''}" onclick="setMapaTool('batalla')">◎ BATALLA</button>
+          <button class="annot-type-btn ${mapaTool==='vector'?'active':''}" onclick="setMapaTool('vector')">→ VECTOR</button>
+        </div>
+        <input class="annot-input" id="annotLabelInput" placeholder="Etiqueta (ej: Base Alfa, Frente Norte...)" value="${mapaAnnotLabel}" oninput="mapaAnnotLabel=this.value">
+        <div class="annot-color-row">
+          <span class="annot-color-label">COLOR:</span>
+          ${colorSwatches}
+        </div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.52rem;color:var(--text-dim);margin-bottom:0.4rem;">
+          ${mapaTool==='avanzadilla'?'Click en el mapa para colocar':mapaTool==='batalla'?'Click en el mapa para colocar':mapaTool==='vector'?'Click inicio → Click fin para dibujar flecha':'Selecciona una herramienta arriba'}
+        </div>
+      </div>` : ''}
+      <div class="mapa-annot-list">
+        <h4>— ANOTACIONES (${annotations.length}) —</h4>
+        ${annotListHTML}
+      </div>
+      <div class="mapa-stats">
+        <h4>— CONTROL —</h4>
+        ${statRows||'<div style="font-family:Share Tech Mono,monospace;font-size:0.6rem;color:var(--text-dim);">Sin territorios controlados</div>'}
+      </div>
+    </div>
+  </div>`;
+
+  // Initialize canvas after DOM is set
+  requestAnimationFrame(() => {
+    mapaCanvas = document.getElementById('mapaCanvas');
+    if (!mapaCanvas) return;
+    mapaCtx = mapaCanvas.getContext('2d');
+    drawMapCanvas(territories, mapState, annotations);
+    setupMapaEvents(territories, mapState, annotations);
+  });
+}
+
+// ── CANVAS DRAWING ──
+function drawMapCanvas(territories, mapState, annotations) {
+  const W = 700, H = 560;
+  const ctx = mapaCtx;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle = '#020b04';
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,255,65,0.04)';
+  ctx.lineWidth = 0.5;
+  for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Topographic contours — organic closed curves simulating mountain ridges
+  drawTopo(ctx, mapaActiveRegion, W, H);
+
+  // Strategic routes
+  drawRoutes(ctx, mapaActiveRegion);
+
+  // Territory nodes
+  territories.forEach(t => drawTerritory(ctx, t, mapState[t.id]||'Ninguno', t.id===mapaSelectedTerritory));
+
+  // Annotations
+  annotations.forEach((a,i) => drawAnnotation(ctx, a, i));
+
+  // Border
+  ctx.strokeStyle = '#0d2e12';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(2,2,W-4,H-4);
+
+  // Region label
+  ctx.fillStyle = '#1a4025';
+  ctx.font = 'bold 11px Orbitron, monospace';
+  ctx.letterSpacing = '3px';
+  ctx.fillText(mapaActiveRegion==='prime'?'ARMAGEDDON PRIME':'ARMAGEDDON SECUNDUS', 14, H-12);
+
+  // North arrow
+  ctx.fillStyle = '#1a4025';
+  ctx.font = '11px Share Tech Mono, monospace';
+  ctx.fillText('N↑', W-30, H-12);
+
+  // Carto ref
+  ctx.fillStyle = '#0d2e12';
+  ctx.font = '8px Share Tech Mono, monospace';
+  ctx.fillText(mapaActiveRegion==='prime'?'ARMG//CARTO-SIGNIS/5771PRIME':'ARMG//CARTO-SIGNIS/5772SECUNDUS', W/2-80, 18);
+}
+
+function drawTopo(ctx, region, W, H) {
+  if (region === 'prime') {
+    // Mountain range - Montañas Volcanus
+    const ridges = [
+      { pts:[[150,200],[170,185],[195,175],[220,170],[245,178],[265,172],[285,180],[300,190]], w:8, op:0.25 },
+      { pts:[[155,215],[178,200],[200,192],[225,188],[250,196],[275,190],[295,200]], w:5, op:0.2 },
+      { pts:[[160,230],[185,218],[210,210],[235,207],[258,215],[280,210]], w:3, op:0.15 },
+      { pts:[[165,245],[190,235],[215,228],[240,225],[262,232]], w:2, op:0.1 },
+    ];
+    ridges.forEach(r => {
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+      r.pts.forEach(([x,y]) => ctx.lineTo(x,y));
+      ctx.strokeStyle = `rgba(0,255,65,${r.op})`;
+      ctx.lineWidth = r.w;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    });
+    // Jungle area
+    const jungGrad = ctx.createRadialGradient(430,330,10,430,330,90);
+    jungGrad.addColorStop(0,'rgba(0,60,10,0.4)');
+    jungGrad.addColorStop(1,'rgba(0,30,5,0)');
+    ctx.fillStyle = jungGrad;
+    ctx.beginPath(); ctx.ellipse(430,330,80,90,0,0,Math.PI*2); ctx.fill();
+    // Plains texture
+    const plainGrad = ctx.createRadialGradient(295,440,5,295,440,80);
+    plainGrad.addColorStop(0,'rgba(0,40,10,0.3)');
+    plainGrad.addColorStop(1,'rgba(0,20,5,0)');
+    ctx.fillStyle = plainGrad;
+    ctx.beginPath(); ctx.ellipse(295,440,90,45,0,0,Math.PI*2); ctx.fill();
+  } else {
+    // Secundus — Montañas Diablo
+    const ridges = [
+      { pts:[[185,260],[205,245],[225,240],[248,248],[268,242],[288,250],[305,245]], w:8, op:0.25 },
+      { pts:[[190,275],[210,262],[230,258],[252,265],[272,258],[290,265]], w:5, op:0.2 },
+      { pts:[[195,290],[215,278],[235,274],[256,280],[276,275]], w:3, op:0.15 },
+    ];
+    ridges.forEach(r => {
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+      r.pts.forEach(([x,y]) => ctx.lineTo(x,y));
+      ctx.strokeStyle = `rgba(0,255,65,${r.op})`;
+      ctx.lineWidth = r.w;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    });
+    // Sea area
+    const seaGrad = ctx.createRadialGradient(100,75,10,100,75,120);
+    seaGrad.addColorStop(0,'rgba(0,20,50,0.5)');
+    seaGrad.addColorStop(1,'rgba(0,10,25,0)');
+    ctx.fillStyle = seaGrad;
+    ctx.fillRect(15,15,190,130);
+    ctx.fillStyle = 'rgba(0,30,70,0.3)';
+    ctx.fillRect(15,15,190,130);
+    // Island
+    const islandGrad = ctx.createRadialGradient(100,65,5,100,65,55);
+    islandGrad.addColorStop(0,'rgba(0,40,15,0.5)');
+    islandGrad.addColorStop(1,'rgba(0,20,8,0)');
+    ctx.fillStyle = islandGrad;
+    ctx.beginPath(); ctx.ellipse(100,65,55,30,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,50,20,0.2)';
+    ctx.font = '8px Share Tech Mono, monospace';
+    ctx.fillStyle = '#0a2035';
+    ctx.fillText('EL MAR HIRVIENTE', 30,75);
+    ctx.fillStyle = '#0a1f0a';
+    ctx.fillText('ISLA FÉNIX', 62,62);
+  }
+}
+
+function drawRoutes(ctx, region) {
+  const routesPrime = [
+    [200,310,210,155],[200,310,130,295],[200,310,220,390],
+    [220,390,295,430],[295,430,295,395],[295,430,410,455]
+  ];
+  const routesSecundus = [
+    [170,185,240,215],[170,185,390,145],[240,215,265,280],
+    [120,340,185,390],[185,390,115,390],[390,145,450,165],[385,215,430,215]
+  ];
+  const routes = region==='prime' ? routesPrime : routesSecundus;
+  ctx.setLineDash([4,3]);
+  ctx.strokeStyle = '#0d2e12';
+  ctx.lineWidth = 1.5;
+  routes.forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+}
+
+function drawTerritory(ctx, t, ctrl, selected) {
+  const color = FACTION_COLORS[ctrl] || '#1a4025';
+  const tipoColor = TIPO_COLORS[t.tipo] || '#334433';
+  const r = t.tipo==='Colmena'?16:t.tipo==='Fortaleza'?12:t.tipo==='Línea Def.'?10:9;
+
+  // Glow for selected
+  if (selected) {
+    ctx.shadowColor = '#00ff41';
+    ctx.shadowBlur = 15;
+  }
+
+  // Outer ring (tipo)
+  ctx.beginPath();
+  ctx.arc(t.x, t.y, r+4, 0, Math.PI*2);
+  ctx.strokeStyle = selected ? tipoColor : tipoColor+'99';
+  ctx.lineWidth = selected ? 2 : 1.5;
+  ctx.stroke();
+
+  // Dashed selection ring
+  if (selected) {
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, r+8, 0, Math.PI*2);
+    ctx.strokeStyle = tipoColor+'66';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.shadowBlur = 0;
+
+  // Main fill
+  ctx.beginPath();
+  ctx.arc(t.x, t.y, r, 0, Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = selected ? '#00ff41' : '#0d2e12';
+  ctx.lineWidth = selected ? 2 : 1;
+  ctx.stroke();
+
+  // Icon
+  ctx.fillStyle = 'rgba(200,255,220,0.7)';
+  ctx.font = `${r*0.55}px monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const icon = t.tipo==='Colmena'?'⬡':t.tipo==='Fortaleza'?'◈':t.tipo==='Línea Def.'?'—':'◆';
+  ctx.fillText(icon, t.x, t.y);
+
+  // Label
+  const words = t.name.split(' ');
+  let lines = [];
+  let cur = '';
+  words.forEach(w => {
+    if ((cur+' '+w).trim().length > 14 && cur) { lines.push(cur); cur=w; }
+    else cur = cur ? cur+' '+w : w;
+  });
+  if (cur) lines.push(cur);
+
+  const labelY = t.y + r + 10;
+  const labelW = 80;
+  // Label bg
+  ctx.fillStyle = 'rgba(2,11,4,0.88)';
+  ctx.fillRect(t.x - labelW/2, labelY - 9, labelW, lines.length * 9 + 4);
+  // Label text
+  ctx.fillStyle = '#b8ffca';
+  ctx.font = '7px Share Tech Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  lines.forEach((l,i) => ctx.fillText(l, t.x, labelY - 7 + i*9));
+
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawAnnotation(ctx, a, idx) {
+  const { type, x, y, x2, y2, color, label } = a;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+
+  if (type === 'avanzadilla') {
+    // Triangle marker
+    ctx.beginPath();
+    ctx.moveTo(x, y-12);
+    ctx.lineTo(x+10, y+6);
+    ctx.lineTo(x-10, y+6);
+    ctx.closePath();
+    ctx.fillStyle = color+'cc';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Label
+    if (label) {
+      ctx.fillStyle = 'rgba(2,11,4,0.85)';
+      const lw = ctx.measureText(label).width + 8;
+      ctx.fillRect(x - lw/2, y+8, lw, 11);
+      ctx.fillStyle = color;
+      ctx.font = '7px Share Tech Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y+17);
+    }
+  } else if (type === 'batalla') {
+    // Pulsing circle — we'll simulate with double ring
+    const t = (Date.now() % 2000) / 2000;
+    const pulse = 14 + Math.sin(t * Math.PI * 2) * 4;
+    ctx.beginPath();
+    ctx.arc(x, y, pulse, 0, Math.PI*2);
+    ctx.strokeStyle = color+'44';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI*2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // X inside
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x-5,y-5); ctx.lineTo(x+5,y+5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+5,y-5); ctx.lineTo(x-5,y+5); ctx.stroke();
+    if (label) {
+      ctx.fillStyle = 'rgba(2,11,4,0.85)';
+      const lw = ctx.measureText(label).width + 8;
+      ctx.fillRect(x - lw/2, y+16, lw, 11);
+      ctx.fillStyle = color;
+      ctx.font = '7px Share Tech Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y+25);
+    }
+  } else if (type === 'vector' && x2 !== undefined) {
+    // Arrow
+    const dx = x2-x, dy = y2-y;
+    const len = Math.sqrt(dx*dx+dy*dy);
+    const angle = Math.atan2(dy,dx);
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x2,y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6,3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Arrowhead
+    const hl = 14, hw = 6;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl*Math.cos(angle-0.4), y2 - hl*Math.sin(angle-0.4));
+    ctx.lineTo(x2 - hl*Math.cos(angle+0.4), y2 - hl*Math.sin(angle+0.4));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    // Label at midpoint
+    if (label) {
+      const mx = (x+x2)/2, my = (y+y2)/2;
+      ctx.fillStyle = 'rgba(2,11,4,0.85)';
+      const lw = ctx.measureText(label).width + 8;
+      ctx.fillRect(mx - lw/2, my - 14, lw, 11);
+      ctx.fillStyle = color;
+      ctx.font = '7px Share Tech Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, mx, my - 5);
+    }
+  }
+  ctx.shadowBlur = 0;
+}
+
+// Setup canvas click events
+function setupMapaEvents(territories, mapState, annotations) {
+  if (!mapaCanvas) return;
+  const rect = () => mapaCanvas.getBoundingClientRect();
+  const scale = () => 700 / rect().width;
+
+  // Animate battle zones
+  let animFrame;
+  function animate() {
+    drawMapCanvas(territories, mapState, annotations);
+    animFrame = requestAnimationFrame(animate);
+  }
+  if (annotations.some(a=>a.type==='batalla')) animate();
+
+  mapaCanvas.onclick = (e) => {
+    const r = rect();
+    const s = scale();
+    const cx = (e.clientX - r.left) * s;
+    const cy = (e.clientY - r.top) * s;
+
+    if (mapaTool === 'select') {
+      // Find nearest territory
+      let nearest = null, nearDist = Infinity;
+      territories.forEach(t => {
+        const d = Math.sqrt((t.x-cx)**2 + (t.y-cy)**2);
+        if (d < 20 && d < nearDist) { nearDist=d; nearest=t; }
+      });
+      if (nearest) {
+        mapaSelectedTerritory = mapaSelectedTerritory===nearest.id ? null : nearest.id;
+      } else {
+        // Check annotation click for delete tool
+        mapaSelectedTerritory = null;
+      }
+      renderMapa();
+      return;
+    }
+
+    if (mapaTool === 'borrar') {
+      // Find nearest annotation
+      let nearIdx = -1, nearDist = Infinity;
+      annotations.forEach((a,i) => {
+        const d = Math.sqrt((a.x-cx)**2 + (a.y-cy)**2);
+        if (d < 25 && d < nearDist) { nearDist=d; nearIdx=i; }
+      });
+      if (nearIdx >= 0) deleteAnnotation(nearIdx);
+      return;
+    }
+
+    if (mapaTool === 'avanzadilla' || mapaTool === 'batalla') {
+      if (!canEdit()) return;
+      const label = (document.getElementById('annotLabelInput')||{}).value || mapaAnnotLabel || '';
+      state.mapa.annotations[mapaActiveRegion].push({ type: mapaTool, x:cx, y:cy, color: mapaAnnotColor, label });
+      save();
+      renderMapa();
+      return;
+    }
+
+    if (mapaTool === 'vector') {
+      if (!canEdit()) return;
+      if (!vectorStart) {
+        vectorStart = { x:cx, y:cy };
+        // Visual feedback
+        mapaCtx.beginPath();
+        mapaCtx.arc(cx,cy,5,0,Math.PI*2);
+        mapaCtx.fillStyle = mapaAnnotColor;
+        mapaCtx.fill();
+      } else {
+        const label = (document.getElementById('annotLabelInput')||{}).value || mapaAnnotLabel || '';
+        state.mapa.annotations[mapaActiveRegion].push({
+          type:'vector', x:vectorStart.x, y:vectorStart.y, x2:cx, y2:cy, color:mapaAnnotColor, label
+        });
+        vectorStart = null;
+        save();
+        renderMapa();
+      }
+      return;
+    }
+  };
+
+  // Hover preview for vector
+  mapaCanvas.onmousemove = (e) => {
+    if (mapaTool !== 'vector' || !vectorStart) return;
+    const r = rect();
+    const s = scale();
+    const cx = (e.clientX - r.left) * s;
+    const cy = (e.clientY - r.top) * s;
+    drawMapCanvas(territories, mapState, annotations);
+    // Draw preview line
+    mapaCtx.beginPath();
+    mapaCtx.moveTo(vectorStart.x, vectorStart.y);
+    mapaCtx.lineTo(cx, cy);
+    mapaCtx.strokeStyle = mapaAnnotColor+'88';
+    mapaCtx.lineWidth = 2;
+    mapaCtx.setLineDash([4,4]);
+    mapaCtx.stroke();
+    mapaCtx.setLineDash([]);
+  };
+}
+
+function setMapaTool(tool) {
+  mapaTool = tool;
+  vectorStart = null;
+  renderMapa();
+}
+
+function setAnnotColor(color) {
+  mapaAnnotColor = color;
+  renderMapa();
+}
+
+function deleteAnnotation(idx) {
+  if (!canEdit()) return;
+  state.mapa.annotations[mapaActiveRegion].splice(idx,1);
+  save();
+  renderMapa();
+}
+
+function setMapaRegion(region) {
+  mapaActiveRegion = region;
+  mapaSelectedTerritory = null;
+  vectorStart = null;
+  renderMapa();
+}
+
+function selectTerritory(id) {
+  mapaSelectedTerritory = mapaSelectedTerritory===id ? null : id;
+  renderMapa();
+}
+
+function setTerritoryControl(id, faction) {
+  if (!canEdit()) return;
+  initMapaState();
+  state.mapa[mapaActiveRegion][id] = faction;
+  renderMapa();
+  save();
+}
+
+// ===== SPLASH SCREEN =====
+const BOOT_LINES = [
+  'COGITATOR TACTICUS MK.VII INICIANDO...',
+  'VERIFICANDO INTEGRIDAD DE DATOS... OK',
+  'CARGANDO REGISTROS DE CAMPAÑA 998.M41...',
+  'FACCIONES DETECTADAS: 16',
+  'SINCRONIZANDO CARTO-SIGNIS 5771PRIME...',
+  'SINCRONIZANDO CARTO-SIGNIS 5772SECUNDUS...',
+  'CIFRADO VERMILLION ACTIVO',
+  'VOX-CANAL ENCRIPTADO: TERTIUS',
+  'AMENAZA XENOS DETECTADA — NIVEL: EXTERMINATUS',
+  'AMENAZA HEREJE DETECTADA — NIVEL: EXTREMIS DIABOLUS',
+  'ARMAGEDDON NO CAERÁ. POR EL EMPERADOR.',
+  '█████████████████████ 100%',
+];
+
+function runSplash() {
+  const splash = document.getElementById('splashScreen');
+  const bootLog = document.getElementById('bootLog');
+  const crest = document.getElementById('splashCrest');
+  const title = document.getElementById('splashTitle');
+  const sub = document.getElementById('splashSub');
+  const div = document.getElementById('splashDiv');
+  const status = document.getElementById('splashStatus');
+  const alliances = document.getElementById('splashAlliances');
+  const enter = document.getElementById('splashEnter');
+  const bottom = document.getElementById('splashBottom');
+
+  let lineIdx = 0;
+  let logLines = [];
+
+  // Type boot lines one by one
+  function typeLine() {
+    if (lineIdx < BOOT_LINES.length) {
+      logLines.push(BOOT_LINES[lineIdx]);
+      if (logLines.length > 8) logLines.shift();
+      bootLog.innerHTML = logLines.map((l,i) =>
+        `<div style="opacity:${0.3 + i * (0.7/logLines.length)};color:${i===logLines.length-1?'#2a6035':'#1a4025'}">&gt; ${l}</div>`
+      ).join('');
+      lineIdx++;
+      setTimeout(typeLine, 120 + Math.random()*80);
+    }
+  }
+
+  typeLine();
+
+  // Sequence reveals
+  setTimeout(() => { crest.style.opacity = '1'; }, 400);
+  setTimeout(() => { title.style.opacity = '1'; }, 900);
+  setTimeout(() => { sub.style.opacity = '1'; }, 1400);
+  setTimeout(() => { div.style.width = '320px'; }, 1600);
+  setTimeout(() => { status.style.opacity = '1'; }, 2200);
+  setTimeout(() => { alliances.style.opacity = '1'; }, 2700);
+  setTimeout(() => { enter.style.opacity = '1'; bottom.style.opacity = '1'; }, 3200);
+
+  // Click to dismiss
+  function dismiss() {
+    splash.style.transition = 'opacity 0.6s';
+    splash.style.opacity = '0';
+    setTimeout(() => { splash.style.display = 'none'; }, 650);
+  }
+  splash.addEventListener('click', dismiss);
+
+  // Auto-dismiss after 9s
+  setTimeout(dismiss, 9000);
+}
+
+// ===== TIMELINE =====
+const PHASE_NAMES = [
+  'I · Establecer el Frente',
+  'II · La Batalla se Intensifica',
+  'III · El Punto de Quiebre',
+  'IV · Destino de Armageddon',
+];
+
+const ALLIANCE_NAMES = { rompe:'Rompepuertas', profa:'Profanadores', incur:'Incursores', neutral:'Neutral' };
+
+function renderTimeline() {
+  const content = document.getElementById('timelineContent');
+
+  const totalBattles = state.battles.length;
+  const decidedBattles = state.battles.filter(b => b.winner).length;
+  const totalVox = state.vox.length;
+  const currentPhaseNum = ['I','II','III','IV'][state.currentPhase];
+
+  // CP leader
+  const maxCP = Math.max(...Object.values(state.campaignPoints));
+  const leaders = Object.entries(state.campaignPoints)
+    .filter(([,v]) => v === maxCP && maxCP > 0)
+    .map(([k]) => ALLIANCE_NAMES[k]);
+  const leaderStr = leaders.length ? leaders.join(' / ') : '—';
+
+  let html = `
+  <div class="timeline-top">
+    <h2>◈ DIARIO DE GUERRA — ARMAGEDDON 998.M41</h2>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--text-dim);letter-spacing:0.15em;">REGISTRO COMPLETO · FASE ${currentPhaseNum} ACTIVA</span>
+  </div>
+
+  <div class="tl-summary">
+    <div class="tl-sum-cell">
+      <div class="tl-sum-val">${totalBattles}</div>
+      <div class="tl-sum-label">BATALLAS LIBRADAS</div>
+    </div>
+    <div class="tl-sum-cell">
+      <div class="tl-sum-val">${state.campaignPoints.rompe + state.campaignPoints.profa + state.campaignPoints.incur}</div>
+      <div class="tl-sum-label">PC TOTALES</div>
+    </div>
+    <div class="tl-sum-cell">
+      <div class="tl-sum-val">${totalVox}</div>
+      <div class="tl-sum-label">TRANSMISIONES VOX</div>
+    </div>
+    <div class="tl-sum-cell" style="background:rgba(0,255,65,0.03);">
+      <div class="tl-sum-val" style="font-size:1rem;padding-top:0.3rem;">${leaderStr}</div>
+      <div class="tl-sum-label">DOMINANDO</div>
+    </div>
+  </div>
+
+  <div class="timeline-phases">`;
+
+  // Build events per phase
+  for (let p = 0; p <= Math.max(state.currentPhase, 0); p++) {
+    const isPast = p < state.currentPhase;
+    const isCurrent = p === state.currentPhase;
+    const isFuture = p > state.currentPhase;
+
+    const statusClass = isCurrent ? 'status-active current' : isPast ? 'status-done' : 'status-locked';
+    const statusText = isCurrent ? '▶ ACTIVA' : isPast ? '✓ COMPLETADA' : '⊘ BLOQUEADA';
+    const phaseColor = isCurrent ? 'var(--green)' : isPast ? 'var(--text-secondary)' : 'var(--text-dim)';
+
+    // Phase CP result event (for past phases)
+    let phaseEvents = [];
+
+    // CP award event for completed phases
+    if (isPast) {
+      const cpWinners = Object.entries(state.campaignPoints)
+        .filter(([,v]) => v > 0)
+        .map(([k,v]) => `${ALLIANCE_NAMES[k]}: ${v} PC`)
+        .join(' · ');
+      phaseEvents.push({
+        type: 'phase',
+        title: `Fase ${['I','II','III','IV'][p]} Concluida`,
+        body: cpWinners || 'Sin puntos de campaña asignados.',
+        meta: '',
+        alliance: null,
+      });
+    }
+
+    // Battles in this phase
+    const phaseBattles = state.battles.filter(b => (b.phase === p || b.phase === undefined && p === 0));
+    phaseBattles.forEach(b => {
+      const winnerName = b.winner === 'p1' ? b.p1 : b.winner === 'p2' ? b.p2 : null;
+      // Determine winner's alliance
+      const winFaction = state.factions.find(f =>
+        f.name === winnerName || f.faction === winnerName
+      );
+      const winAlliance = winFaction?.alliance || null;
+      phaseEvents.push({
+        type: 'battle',
+        title: `${b.p1 || '???'} vs ${b.p2 || '???'}`,
+        body: b.winner ? `Victoria: ${winnerName || 'Empate'}` : 'Resultado pendiente',
+        meta: b.mission || '',
+        alliance: winAlliance,
+        winner: b.winner,
+        winnerName,
+      });
+    });
+
+    // Vox in this phase
+    const phaseVox = state.vox.filter(v => (parseInt(v.phase) === p || v.phase === p));
+    phaseVox.forEach(v => {
+      phaseEvents.push({
+        type: 'vox',
+        title: v.source || 'Transmisión Anónima',
+        body: v.text ? (v.text.length > 120 ? v.text.slice(0,120)+'…' : v.text) : '',
+        meta: '',
+        alliance: v.alliance,
+      });
+    });
+
+    // Events HTML
+    const eventsHTML = phaseEvents.length === 0
+      ? `<div class="tl-empty-phase">— Sin registros para esta fase —</div>`
+      : phaseEvents.map(ev => {
+          let badgeHTML = '';
+          if (ev.type === 'battle') {
+            const aClass = ev.alliance ? `result-${ev.alliance}` : 'result-draw';
+            const label = ev.winner === 'draw' ? 'EMPATE' : ev.winnerName ? `VICTORIA · ${ev.winnerName}` : 'PENDIENTE';
+            badgeHTML = `<span class="tl-result-badge ${aClass}">${label}</span>`;
+          }
+          return `
+          <div class="tl-event type-${ev.type}">
+            <div class="tl-event-header">
+              <span class="tl-event-type type-badge-${ev.type}">${ev.type==='battle'?'BATALLA':ev.type==='vox'?'VOX':'CAMPAÑA'}</span>
+              <span class="tl-event-title">${ev.title}</span>
+              ${badgeHTML}
+              ${ev.meta ? `<span class="tl-event-meta">${ev.meta}</span>` : ''}
+            </div>
+            ${ev.body ? `<div class="tl-event-body">${ev.body}</div>` : ''}
+          </div>`;
+        }).join('');
+
+    html += `
+    <div class="tl-phase-block">
+      <div class="tl-phase-label ${isCurrent?'current':''}">
+        <div class="tl-phase-num" style="color:${phaseColor}">FASE ${['I','II','III','IV'][p]}</div>
+        <div class="tl-phase-name">${PHASE_NAMES[p].split('·')[1]?.trim() || ''}</div>
+        <div class="tl-phase-status ${statusClass}">${statusText}</div>
+      </div>
+      <div class="tl-events">
+        ${eventsHTML}
+      </div>
+    </div>`;
+  }
+
+  // Future phases (greyed out)
+  for (let p = state.currentPhase + 1; p < 4; p++) {
+    html += `
+    <div class="tl-phase-block">
+      <div class="tl-phase-label">
+        <div class="tl-phase-num" style="color:var(--text-dim);opacity:0.4">FASE ${['I','II','III','IV'][p]}</div>
+        <div class="tl-phase-name" style="opacity:0.3">${PHASE_NAMES[p].split('·')[1]?.trim() || ''}</div>
+        <div class="tl-phase-status status-locked">⊘ BLOQUEADA</div>
+      </div>
+      <div class="tl-events">
+        <div class="tl-empty-phase" style="opacity:0.3">— Fase no iniciada —</div>
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`;
+  content.innerHTML = html;
+}
+
+// ===== BIBLIOTECA =====
+const CAT_COLORS = {
+  'Reglas Core':     '#225588',
+  'Facciones':       '#226644',
+  'Campaña':         '#884400',
+  'Misiones':        '#553388',
+  'Estratagemas':    '#884455',
+  'FAQs / Errata':   '#445522',
+  'Otro':            '#334433',
+};
+const DEFAULT_CATS = Object.keys(CAT_COLORS);
+
+let bibActiveFilter = 'Todos';
+let bibSearchQuery = '';
+
+function initBibState() {
+  if (!state.biblioteca) state.biblioteca = { docs: [], customCats: [] };
+  if (!state.biblioteca.customCats) state.biblioteca.customCats = [];
+}
+
+function getAllCats() {
+  initBibState();
+  const used = [...new Set(state.biblioteca.docs.map(d => d.cat))];
+  const all = [...new Set([...DEFAULT_CATS, ...state.biblioteca.customCats, ...used])];
+  return all;
+}
+
+function renderBiblioteca() {
+  initBibState();
+  const content = document.getElementById('bibliotecaContent');
+  const allCats = getAllCats();
+  const docs = state.biblioteca.docs;
+
+  // Count per category
+  const catCounts = {};
+  docs.forEach(d => { catCounts[d.cat] = (catCounts[d.cat]||0) + 1; });
+  const total = docs.length;
+
+  // Filter docs
+  let visible = docs;
+  if (bibActiveFilter !== 'Todos') visible = visible.filter(d => d.cat === bibActiveFilter);
+  if (bibSearchQuery) {
+    const q = bibSearchQuery.toLowerCase();
+    visible = visible.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      (d.desc||'').toLowerCase().includes(q) ||
+      d.cat.toLowerCase().includes(q)
+    );
+  }
+
+  // Category list HTML
+  const catListHTML = [
+    { label: 'Todos', count: total },
+    ...allCats.map(c => ({ label: c, count: catCounts[c]||0 }))
+  ].map(({ label, count }) => `
+    <button class="bib-cat-btn ${bibActiveFilter===label?'active':''}"
+      onclick="setBibFilter('${label.replace(/'/g,"\\'")}')">
+      ${label}
+      <span class="bib-cat-count">${count}</span>
+    </button>`
+  ).join('');
+
+  // Doc cards HTML
+  const docCardsHTML = visible.length === 0 ? `
+    <div class="bib-empty">
+      <div class="bib-empty-icon">📁</div>
+      ${bibSearchQuery ? '— Sin resultados —' : '— Sin documentos en esta categoría —'}
+    </div>` :
+    visible.map(d => {
+      const catColor = CAT_COLORS[d.cat] || '#334433';
+      const icon = d.cat === 'Facciones' ? '⚔' : d.cat === 'Misiones' ? '◈' : d.cat === 'FAQs / Errata' ? '?' : d.cat === 'Estratagemas' ? '★' : '📄';
+      return `
+      <div class="bib-doc-card">
+        <div class="bib-doc-main">
+          <div class="bib-doc-icon">${icon}</div>
+          <div class="bib-doc-info">
+            <div class="bib-doc-name">${d.name}</div>
+            <div class="bib-doc-meta">
+              <span class="bib-doc-cat" style="color:${catColor};border-color:${catColor}33;">${d.cat}</span>
+              ${d.desc ? `<span class="bib-doc-desc">${d.desc}</span>` : ''}
+            </div>
+          </div>
+          <div class="bib-doc-actions">
+            <a class="bib-open-btn" href="${d.url}" target="_blank" rel="noopener">▶ ABRIR</a>
+            <button class="bib-del-btn" onclick="delDoc(${d.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+  content.innerHTML = `
+  <div class="bib-layout">
+    <div class="bib-sidebar">
+      <!-- Add form -->
+      <div class="bib-add-form">
+        <div class="bib-field">
+          <label>NOMBRE DEL DOCUMENTO</label>
+          <input class="bib-input" id="bibName" placeholder="Ej: Codex Space Marines 10a Ed.">
+        </div>
+        <div class="bib-field">
+          <label>LINK DE GOOGLE DRIVE</label>
+          <input class="bib-input" id="bibUrl" placeholder="https://drive.google.com/...">
+        </div>
+        <div class="bib-field">
+          <label>CATEGORÍA</label>
+          <select class="bib-input" id="bibCat">
+            ${allCats.map(c => `<option value="${c}">${c}</option>`).join('')}
+            <option value="__new__">+ Nueva categoría...</option>
+          </select>
+        </div>
+        <div class="bib-field" id="bibNewCatWrap" style="display:none;">
+          <label>NOMBRE DE NUEVA CATEGORÍA</label>
+          <input class="bib-input" id="bibNewCat" placeholder="Ej: Apocalypse">
+        </div>
+        <div class="bib-field">
+          <label>DESCRIPCIÓN (opcional)</label>
+          <input class="bib-input" id="bibDesc" placeholder="Ej: Reglas actualizadas Octubre 2024">
+        </div>
+        <button class="bib-add-btn" onclick="addDoc()">+ REGISTRAR DOCUMENTO</button>
+      </div>
+
+      <!-- Category filter -->
+      <div class="bib-cats">
+        <div class="bib-cat-header">— FILTRAR POR CATEGORÍA —</div>
+        ${catListHTML}
+      </div>
+    </div>
+
+    <div class="bib-main">
+      <div class="bib-top-bar">
+        <h2>📁 BIBLIOTECA DE REGLAS</h2>
+        <input class="bib-search" id="bibSearchInput"
+          placeholder="Buscar documento..."
+          value="${bibSearchQuery}"
+          oninput="bibSearch(this.value)">
+      </div>
+      <div class="bib-doc-list">${docCardsHTML}</div>
+    </div>
+  </div>`;
+
+  // Wire up the "new category" toggle
+  const catSelect = document.getElementById('bibCat');
+  if (catSelect) {
+    catSelect.addEventListener('change', () => {
+      document.getElementById('bibNewCatWrap').style.display =
+        catSelect.value === '__new__' ? 'block' : 'none';
+    });
+  }
+}
+
+function addDoc() {
+  if (!canEdit()) return;
+  initBibState();
+  const name = document.getElementById('bibName').value.trim();
+  const url  = document.getElementById('bibUrl').value.trim();
+  const catSel = document.getElementById('bibCat').value;
+  const desc = document.getElementById('bibDesc').value.trim();
+  let cat = catSel;
+
+  if (!name || !url) {
+    alert('Nombre y link son obligatorios.');
+    return;
+  }
+  if (catSel === '__new__') {
+    cat = document.getElementById('bibNewCat').value.trim();
+    if (!cat) { alert('Escribe el nombre de la nueva categoría.'); return; }
+    if (!state.biblioteca.customCats.includes(cat)) state.biblioteca.customCats.push(cat);
+  }
+
+  // Convert Drive view URL to direct open link if needed
+  let finalUrl = url;
+  const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveMatch) finalUrl = `https://drive.google.com/file/d/${driveMatch[1]}/view`;
+
+  state.biblioteca.docs.push({
+    id: Date.now(),
+    name, url: finalUrl, cat, desc,
+    added: new Date().toLocaleDateString('es-ES')
+  });
+  save();
+  renderBiblioteca();
+}
+
+function delDoc(id) {
+  if (!canEdit()) return;
+  if (!confirm('¿Eliminar este documento de la biblioteca?')) return;
+  state.biblioteca.docs = state.biblioteca.docs.filter(d => d.id !== id);
+  save();
+  renderBiblioteca();
+}
+
+function setBibFilter(cat) {
+  bibActiveFilter = cat;
+  renderBiblioteca();
+}
+
+function bibSearch(q) {
+  bibSearchQuery = q;
+  renderBiblioteca();
+}
+
+// ===== AUTH SYSTEM =====
+// Passwords stored as simple hashes (not cryptographic — just obfuscated)
+const MASTER_HASH = btoa('armageddon-maestro-998'); // Change this to your password
+const PLAYER_HASH = btoa('cruzada-jugador');         // Shared player password
+
+// Current session
+let auth = {
+  role: null,      // 'master' | 'player' | 'viewer'
+  faction: null,   // faction name for players
+};
+
+let loginRole = 'master';
+
+function setLoginRole(role) {
+  loginRole = role;
+  const tabs = { master: 'roleTabMaster', player: 'roleTabPlayer', viewer: 'roleTabViewer' };
+  Object.entries(tabs).forEach(([r, id]) => {
+    const el = document.getElementById(id);
+    if (r === role) {
+      el.style.background = 'rgba(0,255,65,0.08)';
+      el.style.color = 'var(--green)';
+    } else {
+      el.style.background = 'transparent';
+      el.style.color = 'var(--text-muted)';
+    }
+  });
+  document.getElementById('factionSelectWrap').style.display = role === 'player' ? 'block' : 'none';
+  document.getElementById('passwordWrap').style.display = role === 'viewer' ? 'none' : 'block';
+  document.getElementById('viewerSkipWrap').style.display = role === 'viewer' ? 'block' : 'none';
+  document.getElementById('pwLabel').textContent = role === 'master' ? 'CONTRASEÑA MAESTRA' : 'CONTRASEÑA DE JUGADOR';
+  document.getElementById('loginError').textContent = '';
+}
+
+function doLogin() {
+  const pw = document.getElementById('loginPassword').value;
+  const faction = document.getElementById('loginFaction').value;
+  const err = document.getElementById('loginError');
+
+  if (loginRole === 'viewer') {
+    auth = { role: 'viewer', faction: null };
+    closeLogin();
+    return;
+  }
+
+  if (loginRole === 'master') {
+    if (btoa(pw) === MASTER_HASH) {
+      auth = { role: 'master', faction: null };
+      sessionStorage.setItem('auth', JSON.stringify(auth));
+      closeLogin();
+    } else {
+      err.textContent = '⚠ CONTRASEÑA INCORRECTA — ACCESO DENEGADO';
+      document.getElementById('loginPassword').value = '';
+    }
+    return;
+  }
+
+  if (loginRole === 'player') {
+    if (!faction) { err.textContent = '⚠ SELECCIONA TU FACCIÓN'; return; }
+    if (btoa(pw) === PLAYER_HASH) {
+      auth = { role: 'player', faction };
+      sessionStorage.setItem('auth', JSON.stringify(auth));
+      closeLogin();
+    } else {
+      err.textContent = '⚠ CONTRASEÑA INCORRECTA — ACCESO DENEGADO';
+      document.getElementById('loginPassword').value = '';
+    }
+    return;
+  }
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  updateAuthUI();
+}
+
+function showLogin() {
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+  setTimeout(() => document.getElementById('loginPassword').focus(), 100);
+}
+
+function updateAuthUI() {
+  // Update role badge in header
+  const badge = document.getElementById('authBadge');
+  if (!badge) return;
+  if (auth.role === 'master') {
+    badge.textContent = '⚙ MAESTRO';
+    badge.className = 'role-badge master';
+  } else if (auth.role === 'player') {
+    badge.textContent = `⚔ ${auth.faction}`;
+    badge.className = 'role-badge player';
+  } else {
+    badge.textContent = '👁 ESPECTADOR';
+    badge.className = 'role-badge viewer';
+  }
+  render();
+}
+
+// Can the current user edit globally?
+function canEdit() { return auth.role === 'master'; }
+
+// Can the current user edit a specific faction's requisition?
+function canEditFaction(factionName) {
+  if (auth.role === 'master') return true;
+  if (auth.role === 'player' && auth.faction === factionName) return true;
+  return false;
+}
+
+// Wrap save to block viewers/unauthorized — REMOVED (was causing infinite loop)
+
+// ===== MATCHES =====
+const MISIONES = [
+  'Purga Total', 'Onslaught', 'El Nexus', 'Recuperar la Reliquia',
+  'Dominar y Destruir', 'Tácticas Divergentes', 'Empuje Prioritario',
+  'Lineas de Combate', 'Frente de Batalla', 'Asalto Coordinado',
+  'La Última Resistencia', 'Ruptura de Flanco', 'Zona de Muerte',
+  'Capturar y Controlar', 'Ofensiva Relámpago',
+];
+
+const ALLIANCE_SIDES = {
+  rompe: 'Imperial',
+  incur: 'Incursor',
+  profa: 'Caótico',
+};
+
+let matchesPhase = 0;
+
+function initMatchesState() {
+  if (!state.matches) state.matches = { phases: [[],[],[],[]] };
+  while (state.matches.phases.length < 4) state.matches.phases.push([]);
+}
+
+function getFactionInfo(factionName) {
+  return state.factions.find(f => f.faction === factionName) || null;
+}
+
+function getFactionsForSide(side) {
+  // side: 'Imperial' = rompe, 'Incursor' = incur, 'Caótico' = profa
+  const allianceMap = { 'Imperial':'rompe', 'Incursor':'incur', 'Caótico':'profa' };
+  const alliance = allianceMap[side];
+  return state.factions.filter(f => f.alliance === alliance);
+}
+
+function getControlledTerritories(region) {
+  if (!state.mapa) return [];
+  const mapState = state.mapa[region] || {};
+  return Object.entries(mapState)
+    .filter(([,v]) => v !== 'Ninguno')
+    .map(([id]) => {
+      const t = TERRITORIES[region]?.find(t => t.id === id);
+      return t ? t.name : id;
+    });
+}
+
+function getDisputedTerritory() {
+  // Pick a random territory that is either uncontrolled or on the border
+  const region = mapaActiveRegion || 'prime';
+  const territories = TERRITORIES[region] || [];
+  const mapState = state.mapa?.[region] || {};
+  const uncontrolled = territories.filter(t => !mapState[t.id] || mapState[t.id] === 'Ninguno');
+  const pool = uncontrolled.length > 0 ? uncontrolled : territories;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function generateMatches() {
+  if (!canEdit()) return;
+  initMatchesState();
+
+  const allFactions = state.factions;
+  if (allFactions.length < 2) {
+    alert('Necesitas al menos 2 facciones registradas para generar matches.');
+    return;
+  }
+
+  // Warn if some factions already have 3 battles in this phase
+  const alreadyFull = allFactions.filter(f => {
+    const existing = state.battles.filter(b =>
+      parseInt(b.phase) === parseInt(matchesPhase) &&
+      (b.p1 === f.name || b.p2 === f.name)
+    ).length;
+    return existing >= 3;
+  });
+  if (alreadyFull.length > 0) {
+    const names = alreadyFull.map(f => `${f.faction} (${f.name})`).join(', ');
+    if (!confirm(`⚠ Las siguientes facciones ya tienen 3 batallas en esta fase y serán excluidas de los matches:\n\n${names}\n\n¿Continuar?`)) return;
+  }
+
+  // Separate by side
+  const imperials = allFactions.filter(f => f.alliance === 'rompe' || f.alliance === 'incur');
+  const chaotics = allFactions.filter(f => f.alliance === 'profa');
+
+  // If not enough for cross-alliance, mix all
+  let sideA = imperials.length > 0 ? [...imperials] : [...allFactions];
+  let sideB = chaotics.length > 0 ? [...chaotics] : [...allFactions];
+
+  // Shuffle both sides
+  const shuffle = arr => arr.sort(() => Math.random() - 0.5);
+  shuffle(sideA);
+  shuffle(sideB);
+
+  // Count existing battles in this phase per faction — simple, correct version
+  const playCount = {};
+  const factionKey = (f) => f.name; // player name is unique identifier
+  
+  // Get all battles in current phase
+  const currentPhaseBattles = state.battles.filter(b => parseInt(b.phase) === parseInt(matchesPhase));
+  
+  // Debug: log what we found
+  console.log(`Phase ${matchesPhase} battles:`, currentPhaseBattles.map(b => `${b.p1} vs ${b.p2}`));
+  
+  allFactions.forEach(f => {
+    const key = factionKey(f);
+    // Use ONLY player name to identify — faction names can be duplicated
+    const battleCount = currentPhaseBattles.filter(b => 
+      b.p1 === f.name || b.p2 === f.name
+    ).length;
+    playCount[key] = battleCount;
+    console.log(`${f.faction} (${f.name}): ${battleCount} battles in phase ${matchesPhase}`);
+  });
+
+  const rounds = [[], [], []]; // 3 rounds
+  const usedPairs = new Set();
+
+  const tryMakePairs = (roundIdx) => {
+    const aPool = shuffle([...sideA]).filter(f => {
+      const count = playCount[factionKey(f)] || 0;
+      console.log(`Pool check ${f.faction}: ${count}/3`);
+      return count < 3;
+    });
+    const bPool = shuffle([...sideB]).filter(f => {
+      const count = playCount[factionKey(f)] || 0;
+      return count < 3;
+    });
+    const used = new Set();
+
+    aPool.forEach(fa => {
+      const keyA = factionKey(fa);
+      if (used.has(keyA)) return;
+      const partner = bPool.find(fb => {
+        const keyB = factionKey(fb);
+        return !used.has(keyB) &&
+          keyB !== keyA &&
+          !usedPairs.has(`${keyA}||${keyB}`) &&
+          !usedPairs.has(`${keyB}||${keyA}`) &&
+          playCount[keyB] < 3;
+      });
+      if (partner) {
+        const keyB = factionKey(partner);
+        const territory = getDisputedTerritory();
+        const mision = MISIONES[Math.floor(Math.random() * MISIONES.length)];
+        rounds[roundIdx].push({
+          id: Date.now() + Math.random(),
+          round: roundIdx + 1,
+          phase: matchesPhase,
+          factionA: fa.faction,
+          playerA: fa.name,
+          allianceA: fa.alliance,
+          factionIdA: fa.id,
+          factionB: partner.faction,
+          playerB: partner.name,
+          allianceB: partner.alliance,
+          factionIdB: partner.id,
+          territory: territory ? territory.name : 'Territorio Neutral',
+          territoryId: territory ? territory.id : null,
+          mision,
+          status: 'pending',
+          battleIdx: null,
+        });
+        usedPairs.add(`${keyA}||${keyB}`);
+        playCount[keyA]++;
+        playCount[keyB]++;
+        used.add(keyA);
+        used.add(keyB);
+      }
+    });
+  };
+
+  rounds.forEach((_, i) => tryMakePairs(i));
+
+  // Flatten into phase
+  const allMatches = rounds.flat();
+  if (allMatches.length === 0) {
+    alert('No se pudieron generar matches con las facciones actuales. Verifica que haya facciones de alianzas distintas.');
+    return;
+  }
+
+  state.matches.phases[matchesPhase] = allMatches;
+  save();
+  renderMatches();
+}
+
+function clearMatches() {
+  if (!canEdit()) return;
+  if (!confirm('¿Borrar todos los matches de esta fase?')) return;
+  initMatchesState();
+  state.matches.phases[matchesPhase] = [];
+  save();
+  renderMatches();
+}
+
+function registerMatchBattle(matchId) {
+  // Open the battles section pre-filled with this match's data
+  initMatchesState();
+  const match = state.matches.phases[matchesPhase].find(m => m.id === matchId);
+  if (!match) return;
+
+  // Add battle directly
+  const newBattle = {
+    id: state.nextId++,
+    p1: match.factionA,
+    p2: match.factionB,
+    pv1Name: match.playerA,
+    pv2Name: match.playerB,
+    mission: match.mision,
+    phase: matchesPhase,
+    winner: null,
+    matchId: matchId,
+  };
+  state.battles.push(newBattle);
+  match.status = 'registered';
+  match.battleIdx = newBattle.id;
+  save();
+  renderMatches();
+
+  // Switch to battles tab
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-battles').classList.add('active');
+  document.querySelector('[onclick="showSection(\'battles\')"]')?.classList.add('active');
+  renderBattles();
+}
+
+function markMatchPlayed(matchId) {
+  if (!canEdit()) return;
+  initMatchesState();
+  const match = state.matches.phases[matchesPhase].find(m => m.id === matchId);
+  if (!match) return;
+  match.status = match.status === 'played' ? 'pending' : 'played';
+  save();
+  renderMatches();
+}
+
+function deleteMatch(matchId) {
+  if (!canEdit()) return;
+  initMatchesState();
+  state.matches.phases[matchesPhase] = state.matches.phases[matchesPhase].filter(m => m.id !== matchId);
+  save();
+  renderMatches();
+}
+
+function setMatchesPhase(p) {
+  matchesPhase = p;
+  renderMatches();
+}
+
+function renderMatches() {
+  initMatchesState();
+  const content = document.getElementById('matchesContent');
+  const phaseMatches = state.matches.phases[matchesPhase] || [];
+  const phaseNames = ['FASE I','FASE II','FASE III','FASE IV'];
+
+  // Group by round
+  const byRound = { 1:[], 2:[], 3:[] };
+  phaseMatches.forEach(m => {
+    const r = m.round || 1;
+    if (!byRound[r]) byRound[r] = [];
+    byRound[r].push(m);
+  });
+
+  const played = phaseMatches.filter(m => m.status === 'played' || m.status === 'registered').length;
+  const total = phaseMatches.length;
+
+  const allianceColor = { rompe:'#66aaff', profa:'#ff6666', incur:'#aadd44' };
+
+  const roundsHTML = Object.entries(byRound).map(([round, matches]) => {
+    if (matches.length === 0) return '';
+    const matchCardsHTML = matches.map(m => {
+      const isPlayed = m.status === 'played' || m.status === 'registered';
+      const colorA = allianceColor[m.allianceA] || 'var(--text-secondary)';
+      const colorB = allianceColor[m.allianceB] || 'var(--text-secondary)';
+      const phaseBattles = state.battles.filter(b => b.phase === matchesPhase);
+
+      // DEBUG — remove after fix
+      console.log('=== MATCH DEBUG ===');
+      console.log('matchesPhase:', matchesPhase, typeof matchesPhase);
+      console.log('phaseBattles count:', phaseBattles.length);
+      // Count battles for this faction in this phase — simple faction name match
+      const pBattles = state.battles.filter(b => parseInt(b.phase) === parseInt(matchesPhase));
+      const countA = pBattles.filter(b => b.p1 === m.playerA || b.p2 === m.playerA).length;
+      const countB = pBattles.filter(b => b.p1 === m.playerB || b.p2 === m.playerB).length;
+      const warnA = countA >= 3 ? 'color:var(--red)' : countA >= 2 ? 'color:var(--amber)' : 'color:var(--text-dim)';
+      const warnB = countB >= 3 ? 'color:var(--red)' : countB >= 2 ? 'color:var(--amber)' : 'color:var(--text-dim)';
+      return `
+      <div class="match-card ${isPlayed?'played':''}">
+        <div class="match-card-head">
+          <span class="match-num">RONDA ${round} · MATCH #${m.id?.toString().slice(-4)||'????'}</span>
+          <span class="match-status-badge ${isPlayed?'badge-played':'badge-pending'}">${isPlayed?'✓ JUGADA':'⊙ PENDIENTE'}</span>
+        </div>
+        <div class="match-fighters">
+          <div class="match-fighter side-a">
+            <div class="match-fighter-faction" style="color:${colorA}">${m.factionA}</div>
+            <div class="match-fighter-player">${m.playerA||''}</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:0.48rem;margin-top:2px;${warnA}">${countA}/3 partidas</div>
+          </div>
+          <div class="match-vs">VS</div>
+          <div class="match-fighter side-b">
+            <div class="match-fighter-faction" style="color:${colorB}">${m.factionB}</div>
+            <div class="match-fighter-player">${m.playerB||''}</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:0.48rem;margin-top:2px;${warnB}">${countB}/3 partidas</div>
+          </div>
+        </div>
+        <div class="match-details">
+          <div class="match-detail-row">
+            <span class="match-detail-key">TERRITORIO</span>
+            <span class="match-detail-val">◈ ${m.territory||'—'}</span>
+          </div>
+          <div class="match-detail-row">
+            <span class="match-detail-key">MISIÓN</span>
+            <span class="match-detail-val">⚔ ${m.mision||'—'}</span>
+          </div>
+        </div>
+        ${canEdit() ? `
+        <div class="match-actions">
+          <button class="match-action-btn primary" onclick="registerMatchBattle(${m.id})">+ REGISTRAR BATALLA</button>
+          <button class="match-action-btn" onclick="markMatchPlayed(${m.id})">${isPlayed?'↩ REABRIR':'✓ MARCAR JUGADA'}</button>
+          <button class="match-action-btn del" onclick="deleteMatch(${m.id})">✕</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+    return `
+    <div class="match-round-block">
+      <div class="match-round-header">
+        <span class="match-round-label">RONDA ${round}</span>
+        <div class="match-round-line"></div>
+        <span class="match-round-count">${matches.length} MATCH${matches.length!==1?'ES':''}</span>
+      </div>
+      <div class="match-cards">${matchCardsHTML}</div>
+    </div>`;
+  }).join('');
+
+  content.innerHTML = `
+  <div class="matches-top">
+    <h2>⚔ EMPAREJAMIENTOS DE CAMPAÑA</h2>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--text-dim);letter-spacing:0.15em;">${played}/${total} MATCHES COMPLETADOS</span>
+  </div>
+  <div class="matches-phase-bar">
+    ${phaseNames.map((n,i) => `
+      <button class="matches-phase-btn ${matchesPhase===i?'active':''}" onclick="setMatchesPhase(${i})">
+        ${n} ${state.matches.phases[i]?.length > 0 ? `(${state.matches.phases[i].length})` : ''}
+      </button>`).join('')}
+  </div>
+  ${canEdit() ? `
+  <div class="matches-gen-bar">
+    <div class="matches-gen-info">
+      Genera los matches de ${phaseNames[matchesPhase]} — máx. 3 partidas por facción, cross-alianza aleatorio.
+      ${state.factions.length} facciones disponibles.
+    </div>
+    <button class="matches-gen-btn" onclick="generateMatches()">⚡ GENERAR MATCHES</button>
+    ${phaseMatches.length > 0 ? `<button class="matches-gen-btn danger" onclick="clearMatches()">✕ LIMPIAR</button>` : ''}
+  </div>` : ''}
+  ${phaseMatches.length === 0
+    ? `<div class="matches-empty">
+        <div class="matches-empty-icon">⚔</div>
+        ${canEdit()
+          ? 'Sin matches generados para esta fase.<br><span style="font-size:0.6rem;">Pulsa "GENERAR MATCHES" para crear los emparejamientos.</span>'
+          : 'El Maestro de Campaña aún no ha generado los matches de esta fase.'}
+      </div>`
+    : `<div class="matches-rounds">${roundsHTML}</div>`
+  }`;
+}
+
+load();
+initReqState();
+initMapaState();
+initBibState();
+initMatchesState();
+
+// Restore session
+const savedAuth = sessionStorage.getItem('auth');
+if (savedAuth) {
+  try { auth = JSON.parse(savedAuth); } catch(e) {}
+}
+
+runSplash();
+
+// ── BOOT: esperar Firebase antes de primer render ──
+let firstRenderDone = false;
+
+function doFirstRender() {
+  if (firstRenderDone) return;
+  firstRenderDone = true;
+  initReqState();
+  initMapaState();
+  initBibState();
+  render();
+  updateAuthUI();
+}
+
+startFirebaseSync(doFirstRender);
+
+// Fallback: si Firebase tarda más de 3s, renderiza con localStorage
+setTimeout(doFirstRender, 3000);
+
+// Show login after splash
+setTimeout(() => {
+  if (!auth.role) showLogin();
+  else updateAuthUI();
+}, 3500);
+</script>
+
+<!-- Connection status indicator -->
+<div id="fbStatusPill" style="
+  position:fixed;bottom:1rem;right:1rem;
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.55rem;letter-spacing:0.15em;
+  padding:4px 10px;
+  border:1px solid #0d4020;
+  background:rgba(2,11,4,0.9);
+  color:#00ff41;
+  text-shadow:0 0 6px rgba(0,255,65,0.4);
+  z-index:9000;
+  transition:opacity 0.5s;
+  cursor:default;
+">⬤ FIREBASE SYNC ACTIVO</div>
+
+<script>
+setTimeout(() => {
+  const pill = document.getElementById('fbStatusPill');
+  if (pill) {
+    pill.style.opacity = '0.3';
+    pill.addEventListener('mouseenter', () => pill.style.opacity = '1');
+    pill.addEventListener('mouseleave', () => pill.style.opacity = '0.3');
+  }
+}, 4000);
+</script>
+</body>
+</html>
